@@ -716,3 +716,104 @@ button { cursor: pointer; }
 @media(max-width:600px) {
   .account-button { min-height:32px; padding:0 10px; font-size:10px; }
 }
+
+
+/* Personal account setup */
+.auth-name-fields{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.auth-form label>input,.auth-form label>select{width:100%;height:44px;min-width:0;padding:0 12px;border:1px solid #e2e8f0;border-radius:10px;outline:0;background:#fff;color:#111827;font:inherit;font-size:13px}
+.auth-form label>input:focus,.auth-form label>select:focus{border-color:#7c3aed;box-shadow:0 0 0 3px rgba(124,58,237,.1)}
+.auth-form .auth-optional{color:#94a3b8;font-size:10px;font-weight:500}
+.onboarding-quick-layout{align-items:stretch}
+.onboarding-quick-card{align-self:center}
+.onboarding-profile-fields{grid-template-columns:1fr 1fr;gap:13px}
+.onboarding-profile-fields .onboarding-profile-course{grid-column:1/-1}
+.onboarding-quick-card .onboarding-actions{margin-top:22px}
+.dark-theme .auth-form label>input,.dark-theme .auth-form label>select{background:#211e2d;border-color:#44345f;color:#f5f3ff}
+@media(max-width:600px){.auth-name-fields,.onboarding-profile-fields{grid-template-columns:1fr}.onboarding-profile-fields .onboarding-profile-course{grid-column:auto}}
+
+/* Organized study plan verification */
+.study-plan-subject-toolbar{display:grid;grid-template-columns:minmax(0,1fr) 210px;gap:10px;margin:12px 0 16px}
+.study-plan-subject-search{display:flex;align-items:center;gap:9px;min-height:40px;padding:0 12px;border:1px solid var(--line);border-radius:9px;background:var(--surface);color:var(--muted)}
+.study-plan-subject-search input{width:100%;min-width:0;border:0;outline:0;background:transparent;color:var(--ink);font:inherit;font-size:11px}
+.study-plan-subject-toolbar>select{min-height:40px;padding:0 11px;border:1px solid var(--line);border-radius:9px;background:var(--surface);color:var(--ink);font-size:11px}
+.study-plan-semester-group{margin:0 0 16px}
+.study-plan-semester-heading{display:flex;align-items:center;justify-content:space-between;margin:0 0 8px;padding:0 2px;color:var(--ink)}
+.study-plan-semester-heading strong{font-size:11px}
+.study-plan-semester-heading span{color:var(--muted);font-size:9px}
+.study-plan-no-subjects{padding:18px;border:1px dashed var(--line);border-radius:10px;color:var(--muted);font-size:11px;text-align:center}
+.dark-theme .study-plan-subject-search,.dark-theme .study-plan-subject-toolbar>select{background:#211e2d;border-color:#44345f;color:var(--ink)}
+
+/* ATENA saved conversation history */
+.tutor-history-panel{width:100%;max-width:760px;margin:0 auto 16px;padding:14px;border:1px solid var(--line);border-radius:13px;background:var(--surface);box-shadow:0 8px 25px rgba(20,15,35,.06)}
+.tutor-history-heading{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+.tutor-history-heading strong{font-size:12px}
+.tutor-history-heading button{border:0;background:transparent;color:var(--muted);font-size:10px}
+.tutor-history-item{display:flex;width:100%;align-items:center;justify-content:space-between;gap:12px;padding:10px;border:0;border-top:1px solid var(--line);background:transparent;color:var(--ink);text-align:left}
+.tutor-history-item:hover{background:var(--canvas)}
+.tutor-history-item span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:11px;font-weight:700}
+.tutor-history-item small{flex:0 0 auto;color:var(--muted);font-size:9px}
+.tutor-history-panel>p{margin:0;color:var(--muted);font-size:10px}
+
+/* Personal library collection */
+.library-collection{display:grid;gap:20px}
+.library-save-form{display:grid;gap:13px;padding:20px;border:1px solid var(--line);border-radius:14px;background:var(--surface)}
+.library-save-form h3{margin:5px 0;font-size:15px}
+.library-save-form p{margin:0;color:var(--muted);font-size:10px;line-height:1.6}
+.library-save-form label{display:grid;gap:6px;color:var(--ink);font-size:10px;font-weight:700}
+.library-save-form input,.library-save-form select{width:100%;min-height:40px;padding:9px 11px;border:1px solid var(--line);border-radius:8px;outline:0;background:var(--surface);color:var(--ink);font-size:11px}
+.library-save-form input:focus,.library-save-form select:focus{border-color:#a78bfa;box-shadow:0 0 0 3px #7c3aed12}
+.library-save-bottom{display:grid;grid-template-columns:150px minmax(0,1fr) auto;align-items:end;gap:10px}
+.library-save-bottom button{min-height:40px;display:inline-flex;align-items:center;justify-content:center;gap:7px;padding:0 13px;border:0;border-radius:8px;background:var(--violet);color:#fff;font-size:10px;font-weight:750;white-space:nowrap}
+.library-save-bottom button:disabled{opacity:.5}
+.library-collection-error{margin:0;color:#b91c1c;font-size:10px}
+.library-saved-list{display:grid;gap:8px}
+.library-saved-item{display:flex;align-items:center;gap:12px;padding:13px;border:1px solid var(--line);border-radius:11px;background:var(--surface)}
+.library-saved-icon{width:34px;height:34px;flex:0 0 34px;display:grid;place-items:center;border-radius:9px;background:#f3efff;color:#7c3aed}
+.library-saved-copy{display:grid;gap:4px;min-width:0;flex:1}
+.library-saved-copy strong{font-size:11px}
+.library-saved-copy span{color:var(--muted);font-size:9px}
+.library-saved-copy a{display:flex;align-items:center;gap:5px;max-width:100%;overflow:hidden;color:#6d28d9;font-size:9px;text-decoration:none;text-overflow:ellipsis;white-space:nowrap}
+.library-saved-item>button{width:32px;height:32px;display:grid;place-items:center;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--muted)}
+.library-saved-item>button:hover{color:#b91c1c;border-color:#fecaca}
+.dark-theme .library-saved-icon{background:#34264f;color:#d5c1ff}
+.dark-theme .library-saved-copy a{color:#c4b5fd}
+
+/* Account-linked progress */
+.progress-workspace{display:grid;gap:17px}
+.progress-course{display:flex;align-items:center;gap:11px;padding:15px 17px;color:var(--violet)}
+.progress-course div{display:grid;gap:3px}
+.progress-course strong{color:var(--ink);font-size:12px}
+.progress-course span{color:var(--muted);font-size:10px}
+.progress-summary-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.progress-summary-card{display:grid;gap:7px;padding:17px;border:1px solid var(--line);border-radius:12px;background:var(--surface)}
+.progress-summary-card span{color:var(--muted);font-size:10px}
+.progress-summary-card strong{font-size:26px;letter-spacing:-.8px;color:var(--ink)}
+.progress-summary-card small{color:var(--muted);font-size:9px}
+.progress-main-card{padding:20px}
+.progress-card-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px}
+.progress-card-heading h2{margin:5px 0 0;font-size:15px}
+.progress-card-heading>strong{font-size:19px;color:var(--violet)}
+.progress-track{height:8px;overflow:hidden;border-radius:99px;background:var(--canvas)}
+.progress-track span{display:block;height:100%;border-radius:99px;background:var(--violet);transition:width .2s}
+.progress-subject-list{display:grid;margin-top:12px}
+.progress-subject-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 2px;border-bottom:1px solid var(--line)}
+.progress-subject-row>div{display:grid;gap:3px}
+.progress-subject-row strong{font-size:11px}
+.progress-subject-row small{color:var(--muted);font-size:9px}
+.progress-subject-status{padding:5px 8px;border-radius:99px;background:var(--canvas);color:var(--muted);font-size:9px;white-space:nowrap}
+.progress-subject-status.completata{background:#dcfce7;color:#166534}
+.progress-subject-status.in_preparazione{background:#ede9fe;color:#6d28d9}
+.progress-empty{display:grid;justify-items:center;gap:8px;padding:28px 15px;text-align:center;color:var(--muted)}
+.progress-empty strong{color:var(--ink);font-size:11px}
+.progress-empty p{max-width:400px;margin:0;font-size:10px;line-height:1.6}
+.progress-activity-list{display:grid}
+.progress-activity-row{display:flex;align-items:center;gap:10px;padding:11px 0;border-bottom:1px solid var(--line)}
+.progress-activity-icon{width:31px;height:31px;display:grid;place-items:center;border-radius:9px;background:var(--canvas);color:var(--violet)}
+.progress-activity-row>div{display:grid;gap:4px}
+.progress-activity-row strong{font-size:10px}
+.progress-activity-row small{display:flex;align-items:center;gap:5px;color:var(--muted);font-size:9px}
+.progress-loading{display:flex;align-items:center;gap:9px;padding:30px;color:var(--muted);font-size:11px}
+.dark-theme .progress-summary-card,.dark-theme .progress-main-card,.dark-theme .progress-course{background:#211e2d;border-color:#39324b}
+.dark-theme .progress-subject-status.completata{background:#173b2a;color:#bbf7d0}
+.dark-theme .progress-subject-status.in_preparazione{background:#34264f;color:#d5c1ff}
+@media(max-width:700px){.study-plan-subject-toolbar{grid-template-columns:1fr}.library-save-bottom{grid-template-columns:1fr}.progress-summary-grid{grid-template-columns:1fr}.progress-summary-card{grid-template-columns:1fr auto;align-items:center}.progress-summary-card small{grid-column:1/-1}}
