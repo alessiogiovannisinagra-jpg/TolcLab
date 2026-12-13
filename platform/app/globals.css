@@ -817,3 +817,8 @@ button { cursor: pointer; }
 .dark-theme .progress-subject-status.completata{background:#173b2a;color:#bbf7d0}
 .dark-theme .progress-subject-status.in_preparazione{background:#34264f;color:#d5c1ff}
 @media(max-width:700px){.study-plan-subject-toolbar{grid-template-columns:1fr}.library-save-bottom{grid-template-columns:1fr}.progress-summary-grid{grid-template-columns:1fr}.progress-summary-card{grid-template-columns:1fr auto;align-items:center}.progress-summary-card small{grid-column:1/-1}}
+
+.study-plan-subject-actions{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 0 8px;color:var(--muted);font-size:9px}
+.study-plan-subject-actions button{border:0;background:transparent;color:var(--violet);font-size:10px;font-weight:750}
+.study-plan-subject-groups{max-height:560px;overflow:auto;padding-right:4px;overscroll-behavior:contain}
+.study-plan-subject-groups .study-plan-semester-group:last-child{margin-bottom:0}
