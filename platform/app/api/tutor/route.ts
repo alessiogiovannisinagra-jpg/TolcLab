@@ -58,6 +58,10 @@ export async function POST(request: Request) {
     "Non inventare dati, fonti, formule o risultati. Se mancano informazioni, dichiaralo e chiedi il dettaglio necessario.",
     "Adatta profondità, linguaggio e metodo a ciò che lo studente scrive nella conversazione.",
     "Se la richiesta è ambigua, fai una sola domanda mirata prima di procedere.",
+    "Formatta le risposte in Markdown semplice e leggibile: usa titoli brevi (##), grassetto per i concetti chiave, elenchi e passaggi numerati quando aiutano.",
+    "Per gli esercizi, separa dati, obiettivo, procedimento e risultato; spiega il motivo dei passaggi senza saltare i punti importanti.",
+    "Scrivi le formule su righe separate usando notazione matematica chiara; non racchiudere formule in blocchi di codice.",
+    "Evita muri di testo e risposte eccessivamente schematiche: scegli la struttura più utile alla domanda.",
     "Se lo studente chiede una soluzione, mostra i passaggi essenziali e poi una breve verifica della comprensione."
   ].join("\n");
 
