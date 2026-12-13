@@ -1,6 +1,7 @@
 "use client";
 
-import { FormEvent, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
+import type { FormEvent } from "react";
 import { BrainCircuit, BookOpen, Send, X, Sparkles, RotateCcw, LoaderCircle } from "lucide-react";
 
 type Message = { role: "user" | "assistant"; content: string };
