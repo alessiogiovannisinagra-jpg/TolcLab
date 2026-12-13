@@ -1,8 +1,8 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useState } from "react";
 import {
-  ArrowRight, BookOpen, Check, CheckCircle2, ExternalLink, GraduationCap,
+  BookOpen, Check, CheckCircle2, ExternalLink, GraduationCap,
   LoaderCircle, Plus, RefreshCw, Search, Trash2
 } from "lucide-react";
 
@@ -49,11 +49,6 @@ export default function StudyPlanWorkspace() {
       window.localStorage.removeItem(STORAGE_KEY);
     }
   }, []);
-
-  const selectedSubjects = useMemo(
-    () => (plan?.subjects ?? []).filter((subject) => selected.includes(subject.name)),
-    [plan, selected]
-  );
 
   const findPlan = async () => {
     setError("");
@@ -183,7 +178,7 @@ export default function StudyPlanWorkspace() {
             <button type="button" className="study-plan-text-button" onClick={findPlan}><RefreshCw size={14} /> Nuova ricerca</button>
           </div>
           <div className="study-plan-verification">
-            <span className={plan.verified ? "study-plan-status verified" : "study-plan-status"}>{plan.verified ? <CheckCircle2 size={13} /> : <Search size={13} />}{plan.verified ? "Fonti ufficiali individuate" : "Verifica manuale consigliata"}</span>
+            <span className={plan.verified ? "study-plan-status verified" : "study-plan-status"}>{plan.verified ? <CheckCircle2 size={13} /> : <Search size={13} />}{plan.verified ? "Fonti web individuate · da verificare" : "Verifica manuale necessaria"}</span>
             <span>{selected.length} di {plan.subjects.length} materie selezionate</span>
           </div>
           <div className="study-plan-subject-list">
