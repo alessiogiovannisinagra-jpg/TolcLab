@@ -1,10 +1,66 @@
 import { NextResponse } from "next/server";
 
-type GeminiPart = { text?: string };
-type GroundingChunk = { web?: { uri?: string; title?: string } };
+type SearchResult = { title: string; url: string; snippet: string };
+type SourcePage = SearchResult & { content: string };
 
 function cleanJson(value: string) {
-  return value.trim().replace(/^\u0060\u0060\u0060(?:json)?\s*/i, "").replace(/\s*\u0060\u0060\u0060$/, "");
+  return value.trim().replace(/^```(?:json)?\s*/i, "").replace(/\s*```$/, "");
+}
+
+function decodeHtml(value: string) {
+  return value
+    .replace(/&amp;/g, "&").replace(/&quot;/g, '"').replace(/&#x27;|&#39;/g, "'")
+    .replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&nbsp;/g, " ");
+}
+
+function stripHtml(value: string) {
+  return decodeHtml(value.replace(/<script[\s\S]*?<\/script>/gi, " ")
+    .replace(/<style[\s\S]*?<\/style>/gi, " ")
+    .replace(/<noscript[\s\S]*?<\/noscript>/gi, " ")
+    .replace(/<[^>]+>/g, " ").replace(/\s+/g, " ")).trim();
+}
+
+async function searchWeb(query: string): Promise<SearchResult[]> {
+  const response = await fetch("https://html.duckduckgo.com/html/?" + new URLSearchParams({ q: query }), {
+    headers: { "User-Agent": "Mozilla/5.0 (compatible; TolcLabStudyPlan/1.0)" },
+    signal: AbortSignal.timeout(15000),
+  });
+  if (!response.ok) throw new Error("Web search unavailable");
+  const html = await response.text();
+  const results: SearchResult[] = [];
+  const pattern = /<a[^>]*class="result__a"[^>]*href="([^"]+)"[^>]*>([\s\S]*?)<\/a>/gi;
+  for (const match of html.matchAll(pattern)) {
+    let url = decodeHtml(match[1]);
+    try {
+      const parsed = new URL(url, "https://duckduckgo.com");
+      const redirect = parsed.searchParams.get("uddg");
+      if (redirect) url = redirect;
+      const target = new URL(url);
+      if (target.protocol !== "https:" || /duckduckgo\.com$/.test(target.hostname)) continue;
+      const title = stripHtml(match[2]).slice(0, 180);
+      if (!title || results.some((item) => item.url === target.toString())) continue;
+      results.push({ title, url: target.toString(), snippet: "" });
+      if (results.length >= 7) break;
+    } catch { /* ignore malformed search results */ }
+  }
+  return results;
+}
+
+async function readSource(result: SearchResult): Promise<SourcePage | null> {
+  try {
+    const response = await fetch(result.url, {
+      headers: { "User-Agent": "Mozilla/5.0 (compatible; TolcLabStudyPlan/1.0)", "Accept": "text/html,application/xhtml+xml" },
+      signal: AbortSignal.timeout(12000),
+      redirect: "follow",
+    });
+    const type = response.headers.get("content-type") || "";
+    if (!response.ok || !type.includes("text/html")) return null;
+    const html = (await response.text()).slice(0, 1_200_000);
+    const title = html.match(/<title[^>]*>([\s\S]*?)<\/title>/i)?.[1];
+    const content = stripHtml(html).slice(0, 14000);
+    if (content.length < 250) return null;
+    return { ...result, title: title ? stripHtml(title).slice(0, 180) : result.title, content };
+  } catch { return null; }
 }
 
 export async function POST(request: Request) {
@@ -23,46 +79,63 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "Indica istituzione, corso e anno accademico." }, { status: 400 });
   }
 
-  const prompt = [
-    "Sei il motore di ricerca dei piani di studio di TolcLab.",
-    "Cerca sul web il piano di studi ufficiale dell'istituzione e del corso indicati, per l'anno accademico richiesto.",
-    "Dai priorità assoluta a pagine e PDF pubblicati dall'istituzione stessa. Non usare blog, forum o aggregatori come prova del piano ufficiale.",
-    "Non dedurre le materie da piani di altri anni, corsi simili o conoscenza generale. Se non trovi una fonte ufficiale sufficientemente precisa, restituisci found=false e subjects=[] e spiega il motivo in note.",
-    "Se trovi più curricula, usa quello richiesto; se non è specificato e la scelta cambia le materie, restituisci found=false e chiedi di precisarlo.",
-    "Estrai soltanto gli insegnamenti chiaramente presenti nel piano. Per ogni insegnamento restituisci name, semester, cfu e code quando disponibili; usa null quando il dato non compare.",
-    "Restituisci esclusivamente JSON valido con questa forma: {found:boolean,institution:string,course:string,note:string,subjects:[{name:string,semester:string|null,cfu:number|null,code:string|null}]}",
-    "Dati richiesti:",
-    "Istituzione: " + institution,
-    "Corso: " + course,
-    "Anno accademico: " + year,
-    "Curriculum: " + (curriculum || "non specificato"),
-  ].join("\n");
-
   try {
+    const query = [institution, course, year, curriculum, "piano di studi sito ufficiale"].filter(Boolean).join(" ");
+    const searchResults = await searchWeb(query);
+    if (!searchResults.length) {
+      return NextResponse.json({ error: "Non ho trovato risultati web consultabili. Riprova tra poco o verifica i dati inseriti." }, { status: 502 });
+    }
+
+    const pages = (await Promise.all(searchResults.map(readSource)))
+      .filter((page): page is SourcePage => page !== null)
+      .slice(0, 5);
+    if (!pages.length) {
+      return NextResponse.json({ error: "Ho trovato alcuni risultati, ma non sono riuscito a leggere le pagine. Prova con il link ufficiale del corso." }, { status: 502 });
+    }
+
+    const sourceContext = pages.map((page, index) =>
+      "FONTE " + (index + 1) + "\nTitolo: " + page.title + "\nURL: " + page.url + "\nContenuto estratto: " + page.content
+    ).join("\n\n");
+
+    const prompt = [
+      "Sei il motore di estrazione dei piani di studio di TolcLab.",
+      "Usa esclusivamente le pagine e i contenuti forniti qui sotto. Non usare conoscenza pregressa e non inventare informazioni.",
+      "Individua prima le fonti pubblicate dall'istituzione indicata. Non considerare ufficiali blog, forum, aggregatori o siti di appunti.",
+      "Verifica che corso, anno accademico e, se indicato, curriculum corrispondano esattamente alla richiesta.",
+      "Se le fonti disponibili non sono chiaramente ufficiali o non confermano l'anno e il corso, restituisci found=false e subjects=[].",
+      "Estrai soltanto gli insegnamenti chiaramente presenti nella fonte ufficiale. Non completare materie mancanti per deduzione. semester, cfu e code devono essere null se non leggibili.",
+      "Indica in sourceIndexes gli indici (a partire da 1) delle sole fonti ufficiali effettivamente usate. Se non ne usi nessuna, restituisci [].",
+      "Restituisci esclusivamente JSON valido: {found:boolean,institution:string,course:string,note:string,sourceIndexes:number[],subjects:[{name:string,semester:string|null,cfu:number|null,code:string|null}]}",
+      "Richiesta: istituzione=" + institution + "; corso=" + course + "; anno accademico=" + year + "; curriculum=" + (curriculum || "non specificato"),
+      "FONTI WEB:",
+      sourceContext,
+    ].join("\n\n");
+
     const upstream = await fetch("https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash:generateContent", {
       method: "POST",
       headers: { "x-goog-api-key": apiKey, "Content-Type": "application/json" },
       body: JSON.stringify({
         contents: [{ role: "user", parts: [{ text: prompt }] }],
-        tools: [{ googleSearch: {} }],
         generationConfig: { temperature: 0.1, maxOutputTokens: 3500 },
       }),
-      signal: AbortSignal.timeout(60000),
+      signal: AbortSignal.timeout(45000),
     });
     const data = await upstream.json().catch(() => ({}));
     if (!upstream.ok) {
-      console.error("Study plan search Gemini error:", upstream.status, data?.error?.status || "unknown");
-      if (upstream.status === 429) return NextResponse.json({ error: "La quota Gemini è momentaneamente esaurita. Attendi prima di riprovare." }, { status: 429 });
-      return NextResponse.json({ error: "La ricerca web Gemini non è disponibile. Riprova più tardi." }, { status: 502 });
+      console.error("Study plan extraction Gemini error:", upstream.status, data?.error?.status || "unknown");
+      if (upstream.status === 429) return NextResponse.json({ error: "La quota del modello usato per la ricerca è momentaneamente esaurita. ATENA utilizza un modello separato. Riprova più tardi." }, { status: 429 });
+      return NextResponse.json({ error: "Il servizio di analisi del piano di studi non è disponibile. Riprova più tardi." }, { status: 502 });
     }
 
-    const candidate = data?.candidates?.[0];
-    const text = Array.isArray(candidate?.content?.parts)
-      ? (candidate.content.parts as GeminiPart[]).map((part) => part.text ?? "").join("").trim()
+    const text = Array.isArray(data?.candidates?.[0]?.content?.parts)
+      ? data.candidates[0].content.parts.map((part: { text?: string }) => part.text ?? "").join("").trim()
       : "";
-    if (!text) return NextResponse.json({ error: "La ricerca non ha restituito un piano leggibile." }, { status: 502 });
+    if (!text) return NextResponse.json({ error: "L'analisi non ha restituito un piano leggibile." }, { status: 502 });
 
-    let parsed: { found?: boolean; institution?: string; course?: string; note?: string; subjects?: Array<{ name?: string; semester?: string | null; cfu?: number | null; code?: string | null }> };
+    let parsed: {
+      found?: boolean; institution?: string; course?: string; note?: string; sourceIndexes?: number[];
+      subjects?: Array<{ name?: string; semester?: string | null; cfu?: number | null; code?: string | null }>;
+    };
     try { parsed = JSON.parse(cleanJson(text)); } catch {
       return NextResponse.json({ error: "Il risultato della ricerca non è leggibile. Prova a specificare meglio il corso." }, { status: 502 });
     }
@@ -76,21 +149,16 @@ export async function POST(request: Request) {
           code: typeof item.code === "string" ? item.code.slice(0, 40) : null,
         }))
       : [];
-
-    const chunks = candidate?.groundingMetadata?.groundingChunks;
-    const sources: { title: string; url: string }[] = Array.isArray(chunks)
-      ? (chunks as GroundingChunk[]).flatMap((chunk) => {
-          const uri = chunk.web?.uri;
-          if (!uri || !/^https:\/\//i.test(uri)) return [];
-          return [{ title: (chunk.web?.title || new URL(uri).hostname).slice(0, 180), url: uri }];
-        }).filter((source, index, list) => list.findIndex((item) => item.url === source.url) === index).slice(0, 8)
+    const sourceIndexes = Array.isArray(parsed.sourceIndexes)
+      ? [...new Set(parsed.sourceIndexes.filter((index) => Number.isInteger(index) && index >= 1 && index <= pages.length))]
       : [];
-    const searchQueries = candidate?.groundingMetadata?.webSearchQueries;
+    const sources = sourceIndexes.map((index) => ({ title: pages[index - 1].title, url: pages[index - 1].url }));
     const verified = Boolean(parsed.found && subjects.length && sources.length);
+
     return NextResponse.json({
       plan: { institution: parsed.institution || institution, course: parsed.course || course, subjects, note: parsed.note || "" },
       sources,
-      searchQueries: Array.isArray(searchQueries) ? searchQueries.filter((item: unknown) => typeof item === "string").slice(0, 6) : [],
+      searchQueries: [query],
       verified,
     });
   } catch (error) {
