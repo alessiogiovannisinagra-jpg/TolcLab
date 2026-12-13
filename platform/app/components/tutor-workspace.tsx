@@ -280,7 +280,7 @@ export default function TutorWorkspace({ onClose }: { onClose: () => void }) {
         </aside>
         <div className="tutor-main">
         <header className="tutor-header">
-          <button type="button" className="tutor-sidebar-toggle tutor-sidebar-show" aria-label="Mostra barra laterale" onClick={() => setShowSidebar(true)}><PanelLeftOpen size={18} /></button>
+          <button type="button" className={`tutor-sidebar-toggle tutor-sidebar-show ${showSidebar ? "is-hidden" : ""}`} aria-label="Mostra barra laterale" onClick={() => setShowSidebar(true)}><PanelLeftOpen size={18} /></button>
           <div className="tutor-brand-icon"><BrainCircuit size={21} /></div>
           <div className="tutor-heading"><strong>ATENA</strong><span><i /> Assistente intelligente · TolcLab</span></div>
           <button className="tutor-new-session" onClick={reset}><Plus size={15} /><span>Nuova chat</span></button>
