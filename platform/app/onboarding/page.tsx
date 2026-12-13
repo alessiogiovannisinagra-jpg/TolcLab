@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import {
   ArrowLeft, ArrowRight, BookOpen, Check, GraduationCap, Laptop,
@@ -52,6 +52,45 @@ export default function OnboardingPage() {
   const [year, setYear] = useState("");
   const [other, setOther] = useState("");
   const [completed, setCompleted] = useState(false);
+  const [saving, setSaving] = useState(false);
+  const [saveError, setSaveError] = useState("");
+
+  useEffect(() => {
+    let active = true;
+    fetch("/api/onboarding").then(async (response) => {
+      if (!response.ok) return null;
+      return response.json();
+    }).then((result) => {
+      if (!active || !result?.profile) return;
+      const profile = result.profile;
+      setGoal(profile.primary_goal ?? null);
+      setContext(profile.education_context ?? null);
+      setCourse(profile.course_name ?? "");
+      setYear(profile.course_year ?? "");
+      setOther(profile.other_context ?? "");
+      setSubjects((result.subjects ?? []).map((item: { subject_name: string }) => item.subject_name));
+    }).catch(() => undefined);
+    return () => { active = false; };
+  }, []);
+
+  const completeOnboarding = async () => {
+    setSaving(true);
+    setSaveError("");
+    try {
+      const response = await fetch("/api/onboarding", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ goal, subjects, context, course, year, other }),
+      });
+      const result = await response.json();
+      if (!response.ok) throw new Error(result.error ?? "Non è stato possibile salvare le preferenze.");
+      setCompleted(true);
+    } catch (error) {
+      setSaveError(error instanceof Error ? error.message : "Errore durante il salvataggio.");
+    } finally {
+      setSaving(false);
+    }
+  };
 
   const totalSteps = 3;
   const progress = (step / totalSteps) * 100;
@@ -126,14 +165,15 @@ export default function OnboardingPage() {
 
             <div className="onboarding-actions">
               {step > 1 ? <button type="button" className="onboarding-back" onClick={() => setStep((value) => value - 1)}><ArrowLeft size={15} /> Indietro</button> : <span />}
-              {step < totalSteps ? <button type="button" className="onboarding-next" onClick={() => setStep((value) => value + 1)} disabled={!canContinue}>Continua <ArrowRight size={15} /></button> : <button type="button" className="onboarding-next" onClick={() => setCompleted(true)}>Completa configurazione <ArrowRight size={15} /></button>}
+              {step < totalSteps ? <button type="button" className="onboarding-next" onClick={() => setStep((value) => value + 1)} disabled={!canContinue}>Continua <ArrowRight size={15} /></button> : <button type="button" className="onboarding-next" onClick={completeOnboarding} disabled={saving || !goal || subjects.length === 0}>{saving ? "Salvataggio..." : "Completa configurazione"} {!saving && <ArrowRight size={15} />}</button>}
             </div>
-            {step === 3 && <button type="button" className="onboarding-skip" onClick={() => setCompleted(true)}>Salta e vai alla dashboard</button>}
+            {saveError && <p className="onboarding-save-error" role="alert">{saveError}</p>}
+            {step === 3 && <button type="button" className="onboarding-skip" onClick={completeOnboarding} disabled={saving}>{saving ? "Salvataggio..." : "Salta il contesto e vai alla dashboard"}</button>}
           </> : <>
             <div className="onboarding-complete-icon"><Check size={27} /></div>
             <div className="onboarding-step-kicker">CONFIGURAZIONE COMPLETATA</div>
             <h2>Il tuo spazio è pronto.</h2>
-            <p className="onboarding-step-description">Ecco le preferenze che hai scelto. In questa anteprima non vengono ancora salvate nell&apos;account.</p>
+            <p className="onboarding-step-description">Le tue preferenze sono state salvate nel tuo account. Potrai modificarle in seguito.</p>
             <div className="onboarding-summary"><div><small>OBIETTIVO</small><strong>{goal ? goalLabels[goal] : "Non specificato"}</strong></div><div><small>AREE DI STUDIO</small><div className="onboarding-summary-chips">{selectedSubjects.length ? selectedSubjects.map((item) => <span key={item}>{item}</span>) : <strong>Nessuna selezione</strong>}</div></div><div><small>CONTESTO</small><strong>{context ? contextLabels[context] : "Non specificato"}</strong>{context === "university" && (course || year) && <small>{[course, year].filter(Boolean).join(" · ")}</small>}{context === "other" && other && <small>{other}</small>}</div></div>
             <Link href="/" className="onboarding-next onboarding-dashboard-link">Vai alla dashboard <ArrowRight size={15} /></Link>
           </>}
