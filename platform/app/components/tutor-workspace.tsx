@@ -235,13 +235,13 @@ export default function TutorWorkspace({ onClose }: { onClose: () => void }) {
     setMessages(next); setDraft(""); setAttachments([]); setAttachmentBytes(0); setError(""); setLoading(true);
     let savedId = conversationId;
     try {
-      savedId = await persistMessages(next, savedId) ?? savedId;
+      try { savedId = await persistMessages(next, savedId) ?? savedId; } catch { setError("Cronologia non sincronizzata; la risposta continuerà comunque."); }
       const response = await fetch("/api/tutor", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ messages: next.slice(-16), mode }) });
       const data = await response.json().catch(() => ({}));
       if (!response.ok) throw new Error(data.error || "Non riesco a contattare il Tutor. Riprova tra poco.");
       const completedMessages = [...next, { role: "assistant" as const, content: data.reply }];
       setMessages(completedMessages);
-      if (savedId) await persistMessages(completedMessages, savedId);
+      if (savedId) { try { await persistMessages(completedMessages, savedId); } catch { setError("Risposta ricevuta, ma non è stato possibile aggiornare la cronologia."); } }
     } catch (e) { setError(e instanceof Error ? e.message : "Si è verificato un errore."); }
     finally { setLoading(false); }
   }
