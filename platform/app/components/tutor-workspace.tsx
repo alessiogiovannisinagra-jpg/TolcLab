@@ -1,8 +1,8 @@
 "use client";
 
-import { useMemo, useRef, useState } from "react";
-import type { ChangeEvent, FormEvent } from "react";
-import { BrainCircuit, BookOpen, Send, X, Sparkles, RotateCcw, LoaderCircle, Paperclip, FileText } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
+import type { ChangeEvent, FormEvent, ReactNode } from "react";
+import { BrainCircuit, Send, X, Sparkles, RotateCcw, LoaderCircle, Paperclip, FileText, Image as ImageIcon, Copy, Check, Plus, ArrowDown, BookOpen, GraduationCap, Calculator, Lightbulb } from "lucide-react";
 
 type Attachment = { name: string; mimeType: string; data: string };
 type Message = { role: "user" | "assistant"; content: string; attachments?: Attachment[] };
@@ -11,41 +11,89 @@ const MAX_FILES = 4;
 const MAX_TOTAL_BYTES = 10 * 1024 * 1024;
 const ACCEPTED_TYPES = ["image/jpeg", "image/png", "image/webp", "image/gif", "application/pdf"];
 
+function inlineFormat(text: string): ReactNode[] {
+  return text.split(/(\*\*.*?\*\*|`[^`]+`)/g).map((part, index) => {
+    if (part.startsWith("**") && part.endsWith("**")) return <strong key={index}>{part.slice(2, -2)}</strong>;
+    if (part.startsWith("`") && part.endsWith("`")) return <code key={index}>{part.slice(1, -1)}</code>;
+    return <span key={index}>{part}</span>;
+  });
+}
+
+function FormattedAnswer({ content }: { content: string }) {
+  const lines = content.split("\n");
+  const blocks: ReactNode[] = [];
+  let list: { ordered: boolean; items: string[] } | null = null;
+  let code: string[] | null = null;
+  const flushList = () => {
+    if (!list) return;
+    const Tag = list.ordered ? "ol" : "ul";
+    blocks.push(<Tag className="tutor-answer-list" key={blocks.length}>{list.items.map((item, i) => <li key={i}>{inlineFormat(item)}</li>)}</Tag>);
+    list = null;
+  };
+  lines.forEach((line, index) => {
+    if (line.trim().startsWith("```")) {
+      flushList();
+      if (code) {
+        blocks.push(<pre className="tutor-code-block" key={blocks.length}><code>{code.join("\n")}</code></pre>);
+        code = null;
+      } else code = [];
+      return;
+    }
+    if (code) { code.push(line); return; }
+    const heading = line.match(/^(#{1,3})\s+(.+)$/);
+    const bullet = line.match(/^\s*[-*•]\s+(.+)$/);
+    const numbered = line.match(/^\s*\d+[.)]\s+(.+)$/);
+    if (heading) {
+      flushList();
+      const level = heading[1].length;
+      blocks.push(level === 1 ? <h3 key={index}>{inlineFormat(heading[2])}</h3> : <h4 key={index}>{inlineFormat(heading[2])}</h4>);
+    } else if (bullet || numbered) {
+      const ordered = Boolean(numbered);
+      if (list && list.ordered !== ordered) flushList();
+      if (!list) list = { ordered, items: [] };
+      list.items.push((bullet || numbered)![1]);
+    } else {
+      flushList();
+      const trimmed = line.trim();
+      if (!trimmed) return;
+      if ((trimmed.startsWith("$$") && trimmed.endsWith("$$")) || (trimmed.startsWith("\\[") && trimmed.endsWith("\\]"))) {
+        blocks.push(<div className="tutor-formula" key={index}>{trimmed.replace(/^\$\$|\$\$$|^\\\[|\\\]$/g, "").trim()}</div>);
+      } else if (/^[-_]{3,}$/.test(trimmed)) {
+        blocks.push(<hr key={index} />);
+      } else {
+        blocks.push(<p key={index}>{inlineFormat(trimmed)}</p>);
+      }
+    }
+  });
+  flushList();
+  if (code) blocks.push(<pre className="tutor-code-block" key="unfinished-code"><code>{code.join("\n")}</code></pre>);
+  return <div className="tutor-formatted">{blocks}</div>;
+}
+
 export default function TutorWorkspace({ onClose }: { onClose: () => void }) {
   const [messages, setMessages] = useState<Message[]>([
-    { role: "assistant", content: "Ciao! Sono il Tutor TolcLab. Possiamo studiare un argomento partendo dalle basi, chiarire un passaggio teorico oppure svolgere un esercizio insieme. Puoi anche allegare foto di esercizi, pagine di libri o PDF. Da dove vuoi iniziare?" }
+    { role: "assistant", content: "Ciao! Sono il Tutor TolcLab. Possiamo partire da un argomento, chiarire un passaggio teorico oppure svolgere un esercizio insieme. Scrivimi cosa stai studiando o allega una foto, una pagina o un PDF." }
   ]);
   const [draft, setDraft] = useState("");
   const [attachments, setAttachments] = useState<Attachment[]>([]);
   const [attachmentBytes, setAttachmentBytes] = useState(0);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
+  const [copiedIndex, setCopiedIndex] = useState<number | null>(null);
   const fileInput = useRef<HTMLInputElement>(null);
+  const chatEnd = useRef<HTMLDivElement>(null);
 
-  const starters = useMemo(() => [
-    "Spiegami l'argomento partendo dalle basi",
-    "Fammi una domanda per verificare se ho capito",
-    "Proponimi un esercizio guidato",
-  ], []);
+  useEffect(() => { chatEnd.current?.scrollIntoView({ behavior: "smooth", block: "end" }); }, [messages, loading]);
 
   async function handleFiles(event: ChangeEvent<HTMLInputElement>) {
     const selected = Array.from(event.target.files || []);
     event.target.value = "";
     if (!selected.length) return;
-    if (attachments.length + selected.length > MAX_FILES) {
-      setError("Puoi allegare al massimo 4 file per messaggio.");
-      return;
-    }
+    if (attachments.length + selected.length > MAX_FILES) { setError("Puoi allegare al massimo 4 file per messaggio."); return; }
     const total = selected.reduce((sum, file) => sum + file.size, attachmentBytes);
-    if (total > MAX_TOTAL_BYTES) {
-      setError("Gli allegati non possono superare 10 MB complessivi.");
-      return;
-    }
+    if (total > MAX_TOTAL_BYTES) { setError("Gli allegati non possono superare 10 MB complessivi."); return; }
     const invalid = selected.find((file) => !ACCEPTED_TYPES.includes(file.type));
-    if (invalid) {
-      setError("Formato non supportato. Allega immagini JPG, PNG, WEBP, GIF oppure PDF.");
-      return;
-    }
+    if (invalid) { setError("Formato non supportato. Allega immagini JPG, PNG, WEBP, GIF oppure PDF."); return; }
     try {
       const converted = await Promise.all(selected.map((file) => new Promise<Attachment>((resolve, reject) => {
         const reader = new FileReader();
@@ -61,9 +109,7 @@ export default function TutorWorkspace({ onClose }: { onClose: () => void }) {
       setAttachments((current) => [...current, ...converted]);
       setAttachmentBytes(total);
       setError("");
-    } catch (e) {
-      setError(e instanceof Error ? e.message : "Errore durante la lettura degli allegati.");
-    }
+    } catch (e) { setError(e instanceof Error ? e.message : "Errore durante la lettura degli allegati."); }
   }
 
   function removeAttachment(index: number) {
@@ -79,83 +125,79 @@ export default function TutorWorkspace({ onClose }: { onClose: () => void }) {
     if ((!clean && attachments.length === 0) || loading) return;
     const userMessage: Message = { role: "user", content: clean || "Analizza gli allegati e aiutami a comprenderli.", ...(attachments.length ? { attachments } : {}) };
     const next = [...messages, userMessage];
-    setMessages(next);
-    setDraft("");
-    setAttachments([]);
-    setAttachmentBytes(0);
-    setError("");
-    setLoading(true);
+    setMessages(next); setDraft(""); setAttachments([]); setAttachmentBytes(0); setError(""); setLoading(true);
     try {
-      const response = await fetch("/api/tutor", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ messages: next.slice(-16) }),
-      });
+      const response = await fetch("/api/tutor", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ messages: next.slice(-16) }) });
       const data = await response.json().catch(() => ({}));
       if (!response.ok) throw new Error(data.error || "Non riesco a contattare il Tutor. Riprova tra poco.");
       setMessages((current) => [...current, { role: "assistant", content: data.reply }]);
-    } catch (e) {
-      setError(e instanceof Error ? e.message : "Si è verificato un errore.");
-    } finally {
-      setLoading(false);
-    }
+    } catch (e) { setError(e instanceof Error ? e.message : "Si è verificato un errore."); }
+    finally { setLoading(false); }
   }
 
-  function submit(e: FormEvent<HTMLFormElement>) {
-    e.preventDefault();
-    void sendMessage(draft);
-  }
-
+  function submit(e: FormEvent<HTMLFormElement>) { e.preventDefault(); void sendMessage(draft); }
   function reset() {
-    setMessages([{ role: "assistant", content: "Nuova sessione avviata. Quale argomento vuoi affrontare? Puoi allegare anche immagini o PDF." }]);
-    setAttachments([]);
-    setAttachmentBytes(0);
-    setError("");
+    setMessages([{ role: "assistant", content: "Nuova sessione avviata. Da cosa vuoi partire? Scrivi la tua domanda o allega del materiale." }]);
+    setAttachments([]); setAttachmentBytes(0); setError("");
   }
+  async function copyMessage(content: string, index: number) {
+    try { await navigator.clipboard.writeText(content); setCopiedIndex(index); window.setTimeout(() => setCopiedIndex(null), 1600); } catch { setError("Non è stato possibile copiare il testo."); }
+  }
+
+  const starters = [
+    { icon: <BookOpen size={16} />, title: "Spiegami un argomento", prompt: "Spiegami un argomento partendo dalle basi, con esempi." },
+    { icon: <Calculator size={16} />, title: "Risolviamo un esercizio", prompt: "Guidami nella risoluzione di un esercizio, un passaggio alla volta." },
+    { icon: <Lightbulb size={16} />, title: "Verifica se ho capito", prompt: "Fammi una domanda per verificare se ho capito e correggi la mia risposta." },
+  ];
 
   return (
     <aside className="tutor-overlay" aria-label="Tutor TolcLab">
-      <div className="tutor-window">
+      <section className="tutor-window">
         <header className="tutor-header">
-          <div className="tutor-brand-icon"><BrainCircuit size={20} /></div>
-          <div className="tutor-heading"><strong>Tutor TolcLab</strong><span><i /> Tutor di studio · sessione di prova</span></div>
-          <button className="icon-button" aria-label="Nuova sessione" onClick={reset}><RotateCcw size={16} /></button>
-          <button className="icon-button" aria-label="Chiudi Tutor" onClick={onClose}><X size={17} /></button>
+          <div className="tutor-brand-icon"><BrainCircuit size={21} /></div>
+          <div className="tutor-heading"><strong>Tutor TolcLab</strong><span><i /> Il tuo spazio di studio</span></div>
+          <button className="tutor-new-session" onClick={reset}><Plus size={15} /><span>Nuova sessione</span></button>
+          <button className="icon-button" aria-label="Chiudi Tutor" onClick={onClose}><X size={18} /></button>
         </header>
 
-        <div className="tutor-settings">
-          <label>Livello<select value={level} onChange={(e) => setLevel(e.target.value)}><option>Scuola</option><option>Università</option><option>Autodidatta</option><option>Professionale</option></select></label>
-          <label>Metodo<select value={mode} onChange={(e) => setMode(e.target.value)}><option>Guidato</option><option>Teoria</option><option>Esercizi</option><option>Ripasso</option></select></label>
-          <label className="tutor-topic">Argomento<input value={topic} onChange={(e) => setTopic(e.target.value)} placeholder="Es. campo elettrico, integrali..." /></label>
-        </div>
-
         <div className="tutor-chat" aria-live="polite">
-          {messages.map((message, index) => (
-            <div className={`tutor-message ${message.role}`} key={index}>
-              {message.role === "assistant" && <span className="tutor-message-icon"><Sparkles size={13} /></span>}
-              <div>
-                {message.content}
-                {message.attachments?.length ? <div className="tutor-message-files">{message.attachments.map((file, i) => <span className="tutor-file-chip" key={i}><FileText size={13} />{file.name}</span>)}</div> : null}
-              </div>
+          {messages.length === 1 && (
+            <div className="tutor-welcome">
+              <div className="tutor-welcome-icon"><GraduationCap size={22} /></div>
+              <span className="tutor-eyebrow">IL TUO ASSISTENTE DIDATTICO</span>
+              <h2>Da cosa iniziamo oggi?</h2>
+              <p>Chiedi una spiegazione, lavora su un esercizio o carica il materiale che vuoi approfondire.</p>
+              <div className="tutor-starters">{starters.map((item) => <button key={item.title} onClick={() => void sendMessage(item.prompt)}><span>{item.icon}</span><strong>{item.title}</strong><span className="tutor-starter-arrow">↗</span></button>)}</div>
             </div>
+          )}
+          {messages.map((message, index) => (
+            <article className={`tutor-message ${message.role}`} key={index}>
+              {message.role === "assistant" && <span className="tutor-message-icon"><Sparkles size={14} /></span>}
+              <div className="tutor-message-body">
+                {message.role === "assistant" ? <FormattedAnswer content={message.content} /> : <p>{message.content}</p>}
+                {message.attachments?.length ? <div className="tutor-message-files">{message.attachments.map((file, i) => file.mimeType.startsWith("image/") ? <div className="tutor-sent-image" key={i}><img src={`data:${file.mimeType};base64,${file.data}`} alt={file.name} /><span>{file.name}</span></div> : <span className="tutor-file-chip" key={i}><FileText size={13} />{file.name}</span>)}</div> : null}
+                {message.role === "assistant" && <button className="tutor-copy" onClick={() => void copyMessage(message.content, index)} aria-label="Copia risposta">{copiedIndex === index ? <Check size={13} /> : <Copy size={13} />}{copiedIndex === index ? "Copiato" : "Copia"}</button>}
+              </div>
+            </article>
           ))}
-          {loading && <div className="tutor-thinking"><LoaderCircle size={15} /> Il Tutor sta preparando la spiegazione…</div>}
-          {messages.length === 1 && <div className="tutor-starters">{starters.map((item) => <button key={item} onClick={() => void sendMessage(item)}>{item}</button>)}</div>}
+          {loading && <div className="tutor-thinking"><LoaderCircle size={16} /> Sto preparando la risposta…</div>}
           {error && <div className="tutor-error">{error}</div>}
+          <div ref={chatEnd} />
         </div>
 
         <form className="tutor-composer" onSubmit={submit}>
-          {attachments.length > 0 && <div className="tutor-pending-files">{attachments.map((file, index) => <span className="tutor-file-chip" key={index}><FileText size={13} />{file.name}<button type="button" aria-label={`Rimuovi ${file.name}`} onClick={() => removeAttachment(index)}><X size={12} /></button></span>)}</div>}
-          <textarea value={draft} onChange={(e) => setDraft(e.target.value)} placeholder="Scrivi una domanda o allega un esercizio..." rows={2} disabled={loading} />
+          {attachments.length > 0 && <div className="tutor-pending-files">{attachments.map((file, index) => <div className="tutor-pending-file" key={index}>{file.mimeType.startsWith("image/") ? <img src={`data:${file.mimeType};base64,${file.data}`} alt="" /> : <FileText size={18} />}<span title={file.name}>{file.name}</span><button type="button" aria-label={`Rimuovi ${file.name}`} onClick={() => removeAttachment(index)}><X size={13} /></button></div>)}</div>}
+          <textarea value={draft} onChange={(e) => setDraft(e.target.value)} placeholder="Scrivi qui la tua domanda…" rows={2} disabled={loading} onKeyDown={(e) => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); void sendMessage(draft); } }} />
           <div className="tutor-composer-actions">
             <input ref={fileInput} type="file" accept="image/jpeg,image/png,image/webp,image/gif,application/pdf" multiple hidden onChange={handleFiles} />
-            <button type="button" className="tutor-attach-button" aria-label="Allega file o foto" title="Allega file o foto" disabled={loading || attachments.length >= MAX_FILES} onClick={() => fileInput.current?.click()}><Paperclip size={17} /><span>Allega</span></button>
-            <span className="tutor-attach-hint">Foto o PDF · max 10 MB</span>
-            <button type="submit" disabled={loading || (!draft.trim() && attachments.length === 0)} aria-label="Invia messaggio"><Send size={17} /></button>
+            <button type="button" className="tutor-attach-button" aria-label="Allega file o foto" title="Allega file o foto" disabled={loading || attachments.length >= MAX_FILES} onClick={() => fileInput.current?.click()}><Paperclip size={17} /><span>Allega file</span></button>
+            <span className="tutor-attach-hint"><ImageIcon size={13} /> Foto o PDF · max 10 MB</span>
+            <span className="tutor-enter-hint">Invio per spedire · ⇧ Invio per andare a capo</span>
+            <button className="tutor-send-button" type="submit" disabled={loading || (!draft.trim() && attachments.length === 0)} aria-label="Invia messaggio">{loading ? <LoaderCircle size={17} /> : <Send size={17} />}</button>
           </div>
         </form>
-        <footer className="tutor-footer"><BookOpen size={13} /> Il Tutor ti accompagna nel ragionamento: verifica sempre formule, passaggi e risultati.</footer>
-      </div>
+        <footer className="tutor-footer"><BookOpen size={13} /> Usa il Tutor per ragionare e imparare: controlla sempre formule, passaggi e risultati.</footer>
+      </section>
     </aside>
   );
 }
