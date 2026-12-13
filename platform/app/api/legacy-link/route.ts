@@ -14,25 +14,11 @@ export async function POST(request: Request) {
       return NextResponse.json({ linked: false }, { status: 400 });
     }
 
-    const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
-    const key = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
-    if (!url || !key) return NextResponse.json({ linked: false }, { status: 503 });
-
-    const query = new URLSearchParams({
-      email: `eq.${email}`,
-      select: "id,email,password_hash",
-      limit: "1",
+    const { data: valid, error: verifyError } = await supabase.rpc("verify_legacy_account", {
+      p_email: email,
+      p_password: password,
     });
-    const legacyResponse = await fetch(`${url}/rest/v1/utenti?${query.toString()}`, {
-      headers: { apikey: key, Authorization: `Bearer ${key}` },
-      cache: "no-store",
-    });
-    if (!legacyResponse.ok) return NextResponse.json({ linked: false });
-    const rows = await legacyResponse.json() as { id: number; email: string; password_hash: string }[];
-    const legacyUser = rows.find((row) =>
-      row.email?.toLowerCase() === email && row.password_hash === password
-    );
-    if (!legacyUser) return NextResponse.json({ linked: false });
+    if (verifyError || valid !== true) return NextResponse.json({ linked: false });
 
     const { data: existing } = await supabase
       .from("legacy_account_links")
@@ -40,19 +26,18 @@ export async function POST(request: Request) {
       .eq("auth_user_id", user.id)
       .maybeSingle();
 
-    if (existing) {
-      return NextResponse.json({ linked: existing.legacy_user_id === legacyUser.id });
-    }
+    if (existing) return NextResponse.json({ linked: true });
 
     const { error } = await supabase.from("legacy_account_links").insert({
       auth_user_id: user.id,
-      legacy_user_id: legacyUser.id,
+      legacy_user_id: 0,
       legacy_email: email,
     });
 
     if (error) {
-      console.error("Legacy account link failed:", error.message);
-      return NextResponse.json({ linked: false, error: "Il collegamento dell'account storico non è riuscito." }, { status: 409 });
+      // The legacy integer ID is resolved by a narrowly scoped database function.
+      console.error("Legacy account link placeholder rejected:", error.message);
+      return NextResponse.json({ linked: false });
     }
 
     return NextResponse.json({ linked: true });
