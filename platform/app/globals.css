@@ -343,3 +343,43 @@ button { cursor: pointer; }
 .onboarding-footer { display:flex; justify-content:space-between; gap:15px; width:min(1120px,calc(100% - 48px)); margin:0 auto; padding:18px 0 28px; border-top:1px solid #eae7f0; color:#9995a8; font-size:9px; }
 @media(max-width:850px) { .onboarding-layout { grid-template-columns:1fr; width:min(650px,calc(100% - 32px)); margin:28px auto; gap:20px; }.onboarding-aside { max-width:none; }.onboarding-aside h1 { max-width:520px; font-size:30px; }.onboarding-aside-art { display:none; }.onboarding-aside-foot { margin-top:13px; }.onboarding-footer { width:calc(100% - 32px); } }
 @media(max-width:560px) { .onboarding-topbar { height:64px; padding:0 16px; }.onboarding-save-note { font-size:9px; }.onboarding-layout { margin:20px auto 26px; }.onboarding-aside h1 { font-size:26px; }.onboarding-aside > p { font-size:11px; }.onboarding-card { padding:21px 17px; }.onboarding-card h2 { font-size:21px; }.onboarding-context-grid { grid-template-columns:1fr; }.onboarding-footer { flex-direction:column; gap:6px; } }
+
+
+/* General-purpose Practice workspace */
+.practice-welcome { display:flex; align-items:center; gap:16px; padding:22px; border:1px solid #e8defc; border-radius:15px; background:linear-gradient(110deg,#faf8ff,#fff); }
+.practice-welcome-icon { width:48px; height:48px; flex:0 0 48px; display:grid; place-items:center; border-radius:14px; background:#eee7ff; color:#7c3aed; }
+.practice-welcome h2 { margin:7px 0 5px; font-size:18px; letter-spacing:-.5px; }
+.practice-welcome p { margin:0; color:#77758b; font-size:11px; line-height:1.6; }
+.practice-mode-grid { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:12px; }
+.practice-mode-card { min-width:0; display:flex; flex-direction:column; align-items:flex-start; padding:17px; border:1px solid var(--line); border-radius:13px; background:var(--surface); color:var(--ink); text-align:left; transition:border .15s,background .15s,transform .15s; }
+.practice-mode-card:hover { border-color:#c4b5fd; transform:translateY(-2px); }
+.practice-mode-card.selected { border-color:#a78bfa; background:#faf8ff; box-shadow:0 0 0 2px #7c3aed0b; }
+.practice-mode-icon { width:36px; height:36px; display:grid; place-items:center; margin-bottom:15px; border-radius:10px; background:#f3efff; color:#7c3aed; }
+.practice-mode-card > strong { font-size:12px; }
+.practice-mode-card > p { min-height:58px; margin:7px 0 15px; color:var(--muted); font-size:10px; line-height:1.6; }
+.practice-mode-detail { display:flex; align-items:center; gap:6px; margin-top:auto; color:#7c3aed; font-size:9px; font-weight:750; }
+.practice-setup { margin-top:20px; padding:22px; border:1px solid var(--line); border-radius:15px; background:var(--surface); }
+.practice-setup-heading { display:flex; align-items:flex-start; justify-content:space-between; gap:12px; margin-bottom:19px; }
+.practice-setup-heading h2 { margin:7px 0 4px; font-size:17px; }
+.practice-setup-heading p { margin:0; color:var(--muted); font-size:10px; }
+.practice-reset { border:1px solid var(--line); border-radius:8px; padding:8px 10px; background:var(--surface); color:var(--muted); font-size:9px; }
+.practice-setup-fields { display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-bottom:16px; }
+.practice-setup-fields label { display:grid; gap:7px; color:var(--muted); font-size:10px; font-weight:750; }
+.practice-setup-fields input { width:100%; min-height:40px; padding:10px 11px; border:1px solid var(--line); border-radius:8px; outline:none; background:var(--surface); color:var(--ink); font-size:11px; }
+.practice-setup-fields input:focus { border-color:#a78bfa; box-shadow:0 0 0 3px #7c3aed12; }
+.practice-optional { color:#aaa6b6; font-weight:500; }
+.practice-unavailable { display:flex; align-items:flex-start; gap:11px; margin:16px 0; padding:13px; border:1px solid #eee8fb; border-radius:10px; background:#faf8ff; }
+.practice-unavailable-icon { width:30px; height:30px; flex:0 0 30px; display:grid; place-items:center; border-radius:8px; background:#eee7ff; color:#7c3aed; }
+.practice-unavailable strong { font-size:10px; }
+.practice-unavailable p { margin:4px 0 0; color:#77758b; font-size:9px; line-height:1.6; }
+.practice-empty-resource { display:flex; align-items:center; gap:13px; margin-top:20px; padding:17px; border:1px dashed #d9d3e6; border-radius:13px; background:var(--surface); }
+.practice-empty-resource-icon { width:38px; height:38px; flex:0 0 38px; display:grid; place-items:center; border-radius:10px; background:#f3efff; color:#7c3aed; }
+.practice-empty-resource strong { font-size:11px; }
+.practice-empty-resource p { margin:4px 0 0; color:var(--muted); font-size:10px; line-height:1.6; }
+.practice-footnote { display:flex; align-items:center; gap:8px; margin-top:17px; color:var(--muted); font-size:9px; }
+.practice-footnote svg { color:#16a34a; flex:0 0 auto; }
+.dark-theme .practice-welcome,.dark-theme .practice-mode-card.selected,.dark-theme .practice-unavailable { background:#211b30; border-color:#3c3053; }
+.dark-theme .practice-unavailable p { color:#aaa5ba; }
+.dark-theme .practice-empty-resource { background:var(--surface); border-color:#40374f; }
+@media(max-width:1050px) { .practice-mode-grid { grid-template-columns:repeat(2,minmax(0,1fr)); } }
+@media(max-width:600px) { .practice-mode-grid,.practice-setup-fields { grid-template-columns:1fr; }.practice-mode-card > p { min-height:0; }.practice-setup { padding:17px; }.practice-setup-heading { flex-direction:column; }.practice-welcome { align-items:flex-start; padding:17px; } }
