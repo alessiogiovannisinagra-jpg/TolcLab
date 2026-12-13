@@ -29,7 +29,7 @@ Subject categories are stored with each subject so the taxonomy can evolve witho
 
 1. Confirm the target Supabase project is the existing TolcLab project.
 2. Apply all four migrations in order: `202612130001_create_learning_profile.sql`, `202612130002_save_learning_profile_rpc.sql`, `202612130003_link_legacy_accounts.sql`, then `202612130004_verify_legacy_account.sql`.
-3. Configure the Supabase Auth URL settings: set the production Site URL to the deployed TolcLab preview URL and allow the `/auth/callback` redirect path. Keep `tolclab.it` unchanged until the final launch.
+3. Configure Supabase Auth → URL Configuration by adding `https://tolclab-web-production.up.railway.app/auth/callback` to the allowed Redirect URLs. Keep the existing Site URL and `tolclab.it` unchanged until the final launch.
 4. Configure `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_ANON_KEY`. These are public client configuration values; never place a service-role key in browser code.
 5. The Next.js app now includes Supabase SSR session handling, `/login` registration/sign-in, `/auth/callback`, protected routes, and `/api/onboarding`. Existing legacy users can verify their old credentials server-side on first login and receive a new Supabase Auth identity; a separate `legacy_account_links` table maps the new identity to the old `utenti.id` without modifying legacy user or history rows. The legacy verification function returns only a boolean and limits attempts per email.
 6. On completion, the server calls `save_learning_profile`, which atomically upserts the profile and replaces the user's selected subject rows under RLS.
