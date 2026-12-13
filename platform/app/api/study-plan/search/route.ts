@@ -8,9 +8,10 @@ function cleanJson(value: string) {
 }
 
 function decodeHtml(value: string) {
-  return value
+  return value.replace(/<!\[CDATA\[([\s\S]*?)\]\]>/g, "$1")
     .replace(/&amp;/g, "&").replace(/&quot;/g, '"').replace(/&#x27;|&#39;/g, "'")
-    .replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&nbsp;/g, " ");
+    .replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&nbsp;/g, " ")
+    .replace(/&#(\d+);/g, (_, n) => String.fromCodePoint(Number(n)));
 }
 
 function stripHtml(value: string) {
@@ -20,37 +21,77 @@ function stripHtml(value: string) {
     .replace(/<[^>]+>/g, " ").replace(/\s+/g, " ")).trim();
 }
 
-async function searchWeb(query: string): Promise<SearchResult[]> {
-  const response = await fetch("https://html.duckduckgo.com/html/?" + new URLSearchParams({ q: query }), {
-    headers: { "User-Agent": "Mozilla/5.0 (compatible; TolcLabStudyPlan/1.0)" },
-    signal: AbortSignal.timeout(15000),
+async function searchBing(query: string): Promise<SearchResult[]> {
+  const response = await fetch("https://www.bing.com/search?format=rss&" + new URLSearchParams({ q: query }), {
+    headers: { "User-Agent": "Mozilla/5.0 (compatible; TolcLabStudyPlan/1.0)", "Accept": "application/rss+xml,application/xml,text/xml" },
+    signal: AbortSignal.timeout(12000),
   });
-  if (!response.ok) throw new Error("Web search unavailable");
-  const html = await response.text();
+  if (!response.ok) return [];
+  const xml = await response.text();
   const results: SearchResult[] = [];
-  const pattern = /<a[^>]*class="result__a"[^>]*href="([^"]+)"[^>]*>([\s\S]*?)<\/a>/gi;
-  for (const match of html.matchAll(pattern)) {
-    let url = decodeHtml(match[1]);
+  for (const item of xml.matchAll(/<item>([\s\S]*?)<\/item>/gi)) {
+    const block = item[1];
+    const title = stripHtml(block.match(/<title>([\s\S]*?)<\/title>/i)?.[1] || "").slice(0, 180);
+    const url = decodeHtml(block.match(/<link>([\s\S]*?)<\/link>/i)?.[1] || "").trim();
+    const snippet = stripHtml(block.match(/<description>([\s\S]*?)<\/description>/i)?.[1] || "").slice(0, 700);
     try {
-      const parsed = new URL(url, "https://duckduckgo.com");
-      const redirect = parsed.searchParams.get("uddg");
-      if (redirect) url = redirect;
-      const target = new URL(url);
-      if (target.protocol !== "https:" || /duckduckgo\.com$/.test(target.hostname)) continue;
-      const title = stripHtml(match[2]).slice(0, 180);
-      if (!title || results.some((item) => item.url === target.toString())) continue;
-      results.push({ title, url: target.toString(), snippet: "" });
-      if (results.length >= 7) break;
-    } catch { /* ignore malformed search results */ }
+      const parsed = new URL(url);
+      if (parsed.protocol === "https:" && title && !results.some((r) => r.url === parsed.toString())) {
+        results.push({ title, url: parsed.toString(), snippet });
+      }
+    } catch { /* ignore invalid result */ }
+    if (results.length >= 8) break;
   }
   return results;
+}
+
+async function searchDuckDuckGo(query: string): Promise<SearchResult[]> {
+  try {
+    const response = await fetch("https://html.duckduckgo.com/html/?" + new URLSearchParams({ q: query }), {
+      headers: { "User-Agent": "Mozilla/5.0 (compatible; TolcLabStudyPlan/1.0)" },
+      signal: AbortSignal.timeout(12000),
+    });
+    if (!response.ok) return [];
+    const html = await response.text();
+    const results: SearchResult[] = [];
+    const pattern = /<a[^>]*class="result__a"[^>]*href="([^"]+)"[^>]*>([\s\S]*?)<\/a>/gi;
+    for (const match of html.matchAll(pattern)) {
+      let url = decodeHtml(match[1]);
+      try {
+        const parsed = new URL(url, "https://duckduckgo.com");
+        const redirect = parsed.searchParams.get("uddg");
+        if (redirect) url = redirect;
+        const target = new URL(url);
+        if (target.protocol !== "https:" || /duckduckgo\.com$/.test(target.hostname)) continue;
+        const title = stripHtml(match[2]).slice(0, 180);
+        if (title && !results.some((item) => item.url === target.toString())) {
+          results.push({ title, url: target.toString(), snippet: "" });
+        }
+        if (results.length >= 8) break;
+      } catch { /* ignore malformed result */ }
+    }
+    return results;
+  } catch { return []; }
+}
+
+async function searchWeb(queries: string[]): Promise<SearchResult[]> {
+  const batches = await Promise.all(queries.map(async (query) => {
+    const bing = await searchBing(query);
+    return bing.length ? bing : searchDuckDuckGo(query);
+  }));
+  const merged: SearchResult[] = [];
+  for (const result of batches.flat()) {
+    if (!merged.some((item) => item.url === result.url)) merged.push(result);
+    if (merged.length >= 15) break;
+  }
+  return merged;
 }
 
 async function readSource(result: SearchResult): Promise<SourcePage | null> {
   try {
     const response = await fetch(result.url, {
       headers: { "User-Agent": "Mozilla/5.0 (compatible; TolcLabStudyPlan/1.0)", "Accept": "text/html,application/xhtml+xml" },
-      signal: AbortSignal.timeout(12000),
+      signal: AbortSignal.timeout(10000),
       redirect: "follow",
     });
     const type = response.headers.get("content-type") || "";
@@ -80,21 +121,26 @@ export async function POST(request: Request) {
   }
 
   try {
-    const query = [institution, course, year, curriculum, "piano di studi sito ufficiale"].filter(Boolean).join(" ");
-    const searchResults = await searchWeb(query);
+    const queries = [
+      [institution, course, year, curriculum, "piano di studi"].filter(Boolean).join(" "),
+      [institution, course, "manifesto degli studi", year].filter(Boolean).join(" "),
+      [institution, course, "site:unipa.it piano di studi"].filter(Boolean).join(" "),
+    ];
+    const searchResults = await searchWeb(queries);
     if (!searchResults.length) {
-      return NextResponse.json({ error: "Non ho trovato risultati web consultabili. Riprova tra poco o verifica i dati inseriti." }, { status: 502 });
+      console.error("Study plan search: no results from Bing RSS or DuckDuckGo");
+      return NextResponse.json({ error: "I motori di ricerca non hanno restituito risultati consultabili. Riprova tra poco oppure inserisci il link ufficiale del corso." }, { status: 502 });
     }
 
     const pages = (await Promise.all(searchResults.map(readSource)))
       .filter((page): page is SourcePage => page !== null)
-      .slice(0, 5);
+      .slice(0, 7);
     if (!pages.length) {
-      return NextResponse.json({ error: "Ho trovato alcuni risultati, ma non sono riuscito a leggere le pagine. Prova con il link ufficiale del corso." }, { status: 502 });
+      return NextResponse.json({ error: "Ho trovato risultati, ma le pagine non sono leggibili automaticamente. Inserisci il link ufficiale del corso o del manifesto degli studi." }, { status: 502 });
     }
 
     const sourceContext = pages.map((page, index) =>
-      "FONTE " + (index + 1) + "\nTitolo: " + page.title + "\nURL: " + page.url + "\nContenuto estratto: " + page.content
+      "FONTE " + (index + 1) + "\nTitolo: " + page.title + "\nURL: " + page.url + "\nEstratto motore: " + page.snippet + "\nContenuto: " + page.content
     ).join("\n\n");
 
     const prompt = [
@@ -158,7 +204,7 @@ export async function POST(request: Request) {
     return NextResponse.json({
       plan: { institution: parsed.institution || institution, course: parsed.course || course, subjects, note: parsed.note || "" },
       sources,
-      searchQueries: [query],
+      searchQueries: queries,
       verified,
     });
   } catch (error) {
