@@ -50,6 +50,9 @@ export default function OnboardingPage() {
   const [context, setContext] = useState<Context | null>(null);
   const [course, setCourse] = useState("");
   const [year, setYear] = useState("");
+  const [institution, setInstitution] = useState("");
+  const [curriculum, setCurriculum] = useState("");
+  const [customSubject, setCustomSubject] = useState("");
   const [other, setOther] = useState("");
   const [completed, setCompleted] = useState(false);
   const [saving, setSaving] = useState(false);
@@ -67,6 +70,8 @@ export default function OnboardingPage() {
       setContext(profile.education_context ?? null);
       setCourse(profile.course_name ?? "");
       setYear(profile.course_year ?? "");
+      setInstitution(profile.institution ?? "");
+      setCurriculum(profile.curriculum ?? "");
       setOther(profile.other_context ?? "");
       setSubjects((result.subjects ?? []).map((item: { subject_name: string }) => item.subject_name));
     }).catch(() => undefined);
@@ -80,7 +85,7 @@ export default function OnboardingPage() {
       const response = await fetch("/api/onboarding", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ goal, subjects, context, course, year, other }),
+        body: JSON.stringify({ goal, subjects, context, course, year, institution, curriculum, other }),
       });
       const result = await response.json();
       if (!response.ok) throw new Error(result.error ?? "Non è stato possibile salvare le preferenze.");
@@ -159,7 +164,8 @@ export default function OnboardingPage() {
               <div className="onboarding-context-grid">
                 {(["high-school", "university", "independent", "professional", "other"] as Context[]).map((item) => <button type="button" key={item} onClick={() => setContext(item)} className={context === item ? "onboarding-context selected" : "onboarding-context"} aria-pressed={context === item}><span className="onboarding-radio">{context === item && <span />}</span>{contextLabels[item]}</button>)}
               </div>
-              {context === "university" && <div className="onboarding-extra-fields"><label>Corso di laurea <input value={course} onChange={(event) => setCourse(event.target.value)} placeholder="Es. Ingegneria, Economia..." /></label><label>Anno di corso <select value={year} onChange={(event) => setYear(event.target.value)}><option value="">Seleziona (facoltativo)</option>{["1° anno", "2° anno", "3° anno", "4° anno", "5° anno", "Fuori corso"].map((item) => <option key={item}>{item}</option>)}</select></label></div>}
+              {context === "university" && <div className="onboarding-extra-fields"><label>Università o istituto <input value={institution} onChange={(event) => setInstitution(event.target.value)} placeholder="Es. Università degli Studi di Palermo" /></label><label>Corso di laurea <input value={course} onChange={(event) => setCourse(event.target.value)} placeholder="Es. Ingegneria, Economia..." /></label><label>Anno di corso <select value={year} onChange={(event) => setYear(event.target.value)}><option value="">Seleziona (facoltativo)</option>{["1° anno", "2° anno", "3° anno", "4° anno", "5° anno", "Fuori corso"].map((item) => <option key={item}>{item}</option>)}</select></label><label>Curriculum o indirizzo <input value={curriculum} onChange={(event) => setCurriculum(event.target.value)} placeholder="Facoltativo" /></label></div>}
+              <div className="onboarding-extra-fields"><label>Aggiungi una materia non presente nell’elenco <input value={customSubject} onChange={(event) => setCustomSubject(event.target.value)} onKeyDown={(event) => { if (event.key === "Enter" && customSubject.trim()) { event.preventDefault(); toggleSubject(customSubject.trim()); setCustomSubject(""); } }} placeholder="Es. Elettrotecnica" /></label><button type="button" className="onboarding-chip" disabled={!customSubject.trim()} onClick={() => { toggleSubject(customSubject.trim()); setCustomSubject(""); }}>Aggiungi materia</button></div>
               {context === "other" && <div className="onboarding-extra-fields"><label>Vuoi specificare? <input value={other} onChange={(event) => setOther(event.target.value)} placeholder="Descrivi il tuo contesto (facoltativo)" /></label></div>}
             </>}
 
