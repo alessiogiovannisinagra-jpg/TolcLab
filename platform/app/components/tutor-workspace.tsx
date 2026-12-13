@@ -12,9 +12,6 @@ const MAX_TOTAL_BYTES = 10 * 1024 * 1024;
 const ACCEPTED_TYPES = ["image/jpeg", "image/png", "image/webp", "image/gif", "application/pdf"];
 
 export default function TutorWorkspace({ onClose }: { onClose: () => void }) {
-  const [level, setLevel] = useState("Università");
-  const [mode, setMode] = useState("Guidato");
-  const [topic, setTopic] = useState("");
   const [messages, setMessages] = useState<Message[]>([
     { role: "assistant", content: "Ciao! Sono il Tutor TolcLab. Possiamo studiare un argomento partendo dalle basi, chiarire un passaggio teorico oppure svolgere un esercizio insieme. Puoi anche allegare foto di esercizi, pagine di libri o PDF. Da dove vuoi iniziare?" }
   ]);
@@ -92,7 +89,7 @@ export default function TutorWorkspace({ onClose }: { onClose: () => void }) {
       const response = await fetch("/api/tutor", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ topic, level, mode, messages: next.slice(-16) }),
+        body: JSON.stringify({ messages: next.slice(-16) }),
       });
       const data = await response.json().catch(() => ({}));
       if (!response.ok) throw new Error(data.error || "Non riesco a contattare il Tutor. Riprova tra poco.");
