@@ -27,7 +27,7 @@ export async function middleware(request: NextRequest) {
 
   const { data: { user } } = await supabase.auth.getUser();
   const pathname = request.nextUrl.pathname;
-  const isPublicRoute = pathname === "/login" || pathname.startsWith("/auth/callback");
+  const isPublicRoute = pathname === "/login" || pathname.startsWith("/auth/callback") || pathname === "/api/legacy-verify";
 
   if (!user && !isPublicRoute) {
     const loginUrl = new URL("/login", request.url);
