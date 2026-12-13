@@ -67,6 +67,8 @@ export async function POST(request: Request) {
 
   const course = context === "university" && typeof body.course === "string" ? body.course.trim().slice(0, 160) : null;
   const year = context === "university" && typeof body.year === "string" ? body.year : null;
+  const institution = context === "university" && typeof body.institution === "string" ? body.institution.trim().slice(0, 180) : null;
+  const curriculum = context === "university" && typeof body.curriculum === "string" ? body.curriculum.trim().slice(0, 180) : null;
   const other = context === "other" && typeof body.other === "string" ? body.other.trim().slice(0, 160) : null;
   const uniqueSubjects = [...new Set(subjects as string[])];
 
@@ -86,6 +88,14 @@ export async function POST(request: Request) {
   if (error) {
     console.error("Unable to save learning profile:", error.message);
     return NextResponse.json({ error: "Salvataggio non disponibile. Verifica che le migrazioni TolcLab siano state applicate a Supabase." }, { status: 503 });
+  }
+
+  if (context === "university" && (institution || curriculum)) {
+    const { error: detailsError } = await supabase.from("learning_profiles").update({ institution, curriculum }).eq("user_id", user.id);
+    if (detailsError) {
+      console.error("Unable to save university profile details:", detailsError.message);
+      return NextResponse.json({ error: "Il profilo è stato creato, ma i dettagli del corso non sono ancora disponibili. Applica la migrazione Profilo Didattico e riprova." }, { status: 503 });
+    }
   }
 
   return NextResponse.json({ success: true });
