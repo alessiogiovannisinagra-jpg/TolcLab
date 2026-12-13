@@ -71,7 +71,16 @@ const sectionContent: Record<string, { eyebrow: string; title: string; descripti
   },
 };
 
-const learningGoalDescriptions: Record<string, string> = {\n  admission: "preparare un test di ammissione",\n  university: "preparare esami universitari",\n  school: "studiare materie scolastiche",\n  skills: "imparare nuove competenze",\n  personal: "approfondire i tuoi interessi",\n  organize: "organizzare il tuo studio",\n};\n\nconst quickLinks = [
+const learningGoalDescriptions: Record<string, string> = {
+  admission: "preparare un test di ammissione",
+  university: "preparare esami universitari",
+  school: "studiare materie scolastiche",
+  skills: "imparare nuove competenze",
+  personal: "approfondire i tuoi interessi",
+  organize: "organizzare il tuo studio",
+};
+
+const quickLinks = [
   { title: "Biblioteca", description: "Esplora le risorse didattiche", icon: Library, section: "Biblioteca" },
   { title: "Area Studio", description: "Organizza il tuo apprendimento", icon: BookOpen, section: "Studia" },
   { title: "Esercitazioni", description: "Mettiti alla prova", icon: Target, section: "Esercitati" },
@@ -96,7 +105,13 @@ export default function DashboardPage() {
       }).catch(() => undefined);
   }, []);
 
-  const signOut = async () => {\n    const supabase = createSupabaseClient();\n    await supabase.auth.signOut();\n    window.location.href = "/login";\n  };\n\n  const changeSection = (section: string) => {
+  const signOut = async () => {
+    const supabase = createSupabaseClient();
+    await supabase.auth.signOut();
+    window.location.href = "/login";
+  };
+
+  const changeSection = (section: string) => {
     setActive(section);
     setMobileNavOpen(false);
   };
@@ -139,7 +154,8 @@ export default function DashboardPage() {
           <div className="top-actions">
             <button className="icon-button" aria-label="Apri AI Tutor" onClick={() => setAssistantOpen(true)}><BrainCircuit /></button>
             <button className="icon-button" aria-label={darkMode ? "Attiva tema chiaro" : "Attiva tema scuro"} onClick={() => setDarkMode(!darkMode)}>{darkMode ? <Sun /> : <Moon />}</button>
-            <button className="icon-button" aria-label="Notifiche"><Bell /></button>\n            <button className="icon-button" aria-label="Esci da TolcLab" onClick={signOut}><LogOut /></button>
+            <button className="icon-button" aria-label="Notifiche"><Bell /></button>
+            <button className="icon-button" aria-label="Esci da TolcLab" onClick={signOut}><LogOut /></button>
             <div className="avatar" title="Profilo">TL</div>
           </div>
         </header>
