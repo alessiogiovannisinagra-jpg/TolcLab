@@ -21,6 +21,7 @@ export default function LoginPage() {
     const params = new URLSearchParams(window.location.search);
     setSetupError(params.get("setup") === "supabase");
     setCallbackError(params.get("error") === "confirmation");
+    if (params.get("mode") === "signup") setMode("signup");
   }, []);
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
