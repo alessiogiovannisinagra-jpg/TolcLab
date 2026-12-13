@@ -184,6 +184,7 @@ export default function DashboardPage() {
               >{authBusy ? "..." : "Esci"}</button>
             ) : (
               <Link className="account-button" href="/login">Accedi</Link>
+              <Link className="account-button" href="/login?mode=signup">Registrati</Link>
             )}
             <div className="avatar" title={accountEmail || "TolcLab"}>TL</div>
           </div>
