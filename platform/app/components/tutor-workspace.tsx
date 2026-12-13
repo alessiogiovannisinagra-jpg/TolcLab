@@ -98,7 +98,7 @@ function FormattedAnswer({ content }: { content: string }) {
 
 export default function TutorWorkspace({ onClose }: { onClose: () => void }) {
   const [messages, setMessages] = useState<Message[]>([
-    { role: "assistant", content: "Ciao! Sono l’assistente didattico di TolcLab. Posso aiutarti a studiare qualsiasi materia, chiarire un concetto, lavorare su un esercizio, scrivere o approfondire un argomento. Dimmi cosa ti serve oppure allega un documento o una foto." }
+    { role: "assistant", content: "Ciao! Sono ATENA, l’assistente intelligente di TolcLab. Ti aiuto a comprendere, studiare e approfondire qualsiasi argomento. Possiamo partire da una domanda, un esercizio o un documento: dimmi di cosa hai bisogno." }
   ]);
   const [draft, setDraft] = useState("");
   const [attachments, setAttachments] = useState<Attachment[]>([]);
@@ -163,7 +163,7 @@ export default function TutorWorkspace({ onClose }: { onClose: () => void }) {
 
   function submit(e: FormEvent<HTMLFormElement>) { e.preventDefault(); void sendMessage(draft); }
   function reset() {
-    setMessages([{ role: "assistant", content: "Nuova sessione avviata. Di cosa vuoi occuparti? Scrivi la tua richiesta o allega del materiale." }]);
+    setMessages([{ role: "assistant", content: "Nuova sessione avviata. ATENA è pronta: su cosa lavoriamo? Scrivi la tua richiesta o allega del materiale." }]);
     setAttachments([]); setAttachmentBytes(0); setError("");
   }
   async function copyMessage(content: string, index: number) {
@@ -177,11 +177,11 @@ export default function TutorWorkspace({ onClose }: { onClose: () => void }) {
   ];
 
   return (
-    <aside className="tutor-overlay" aria-label="Assistente didattico TolcLab">
+    <aside className="tutor-overlay" aria-label="ATENA, assistente didattico di TolcLab">
       <section className="tutor-window">
         <header className="tutor-header">
           <div className="tutor-brand-icon"><BrainCircuit size={21} /></div>
-          <div className="tutor-heading"><strong>Assistente TolcLab</strong><span><i /> Il tuo spazio di studio</span></div>
+          <div className="tutor-heading"><strong>ATENA</strong><span><i /> Assistente intelligente · TolcLab</span></div>
           <button className="tutor-new-session" onClick={reset}><Plus size={15} /><span>Nuova sessione</span></button>
           <button className="icon-button" aria-label="Chiudi Tutor" onClick={onClose}><X size={18} /></button>
         </header>
@@ -189,8 +189,8 @@ export default function TutorWorkspace({ onClose }: { onClose: () => void }) {
         <div className="tutor-chat" aria-live="polite">
           {messages.length === 1 && (
             <div className="tutor-welcome">
-              <div className="tutor-welcome-icon"><GraduationCap size={22} /></div>
-              <span className="tutor-eyebrow">IL TUO ASSISTENTE DIDATTICO</span>
+              <div className="tutor-welcome-icon"><BrainCircuit size={22} /></div>
+              <span className="tutor-eyebrow">ATENA · INTELLIGENZA PER L’APPRENDIMENTO</span>
               <h2>Da cosa iniziamo oggi?</h2>
               <p>Chiedi una spiegazione, lavora su un esercizio o carica il materiale che vuoi approfondire.</p>
               <div className="tutor-starters">{starters.map((item) => <button key={item.title} onClick={() => void sendMessage(item.prompt)}><span>{item.icon}</span><strong>{item.title}</strong><span className="tutor-starter-arrow">↗</span></button>)}</div>
