@@ -37,7 +37,8 @@ export default function StudyPlanWorkspace() {
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
   const [hasSearched, setHasSearched] = useState(false);
-  const [subjectQuery, setSubjectQuery] = useState("");\n  const [semesterFilter, setSemesterFilter] = useState("all");
+  const [subjectQuery, setSubjectQuery] = useState("");
+  const [semesterFilter, setSemesterFilter] = useState("all");
 
   useEffect(() => {
     let active = true;
