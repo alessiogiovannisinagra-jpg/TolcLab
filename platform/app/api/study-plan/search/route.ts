@@ -118,13 +118,13 @@ async function readSource(result: SearchResult): Promise<SourcePage | null> {
     }
     if (!type.includes("text/html")) return null;
     const html = (await response.text()).slice(0, 1_200_000);
-    const title = html.match(/<title[^>]*>([\\s\\S]*?)<\\/title>/i)?.[1];
+    const title = html.match(/<title[^>]*>([\s\S]*?)<\/title>/i)?.[1];
     const pageTitle = title ? stripHtml(title).slice(0, 180) : result.title;
 
     // Universities often publish the official study plan as a PDF linked from the course page.
-    const pdfLinks = [...html.matchAll(/<a\\b[^>]*href=["']([^"']+)["'][^>]*>([\\s\\S]*?)<\\/a>/gi)]
+    const pdfLinks = [...html.matchAll(/<a\b[^>]*href=["']([^"']+)["'][^>]*>([\s\S]*?)<\/a>/gi)]
       .map((match) => ({ href: match[1], label: stripHtml(match[2]) }))
-      .filter((link) => /manifesto\\.pdf|piano.*\\.pdf|report=manifesto/i.test(link.href + " " + link.label))
+      .filter((link) => /manifesto\.pdf|piano.*\.pdf|report=manifesto/i.test(link.href + " " + link.label))
       .slice(0, 3);
     for (const link of pdfLinks) {
       try {
