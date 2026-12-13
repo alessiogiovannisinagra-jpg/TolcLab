@@ -928,3 +928,10 @@ button { cursor: pointer; }
 .tutor-page .tutor-chat{flex:1 1 auto!important;min-height:0!important;overflow-y:auto!important;overscroll-behavior:contain}
 .tutor-page .tutor-composer,.tutor-page .tutor-footer{flex:0 0 auto!important}
 @media(max-width:600px){.tutor-page .tutor-sidebar{position:absolute!important;top:0!important;bottom:0!important;left:0!important}.tutor-page .tutor-window{position:relative!important}.tutor-page .tutor-header{padding-top:max(11px,env(safe-area-inset-top))!important}.tutor-page .tutor-footer{padding-bottom:max(11px,env(safe-area-inset-bottom))!important}}
+
+
+/* ATENA: assistant replies use the clean, avatar-free ChatGPT layout */
+.tutor-message.assistant{gap:0;max-width:min(100%,760px);width:100%}
+.tutor-message.assistant .tutor-message-body{padding:2px 0 8px;background:transparent;border:0;border-radius:0;box-shadow:none}
+.tutor-message.assistant .tutor-copy{margin-left:0}
+.dark-theme .tutor-message.assistant .tutor-message-body{background:transparent;border:0}
