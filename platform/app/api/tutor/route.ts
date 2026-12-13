@@ -10,7 +10,7 @@ export async function POST(request: Request) {
   const apiKey = process.env.GEMINI_API_KEY;
   if (!apiKey) {
     return NextResponse.json(
-      { error: "Il Tutor è pronto, ma manca la chiave Gemini. Aggiungi GEMINI_API_KEY nelle variabili del servizio Railway." },
+      { error: "ATENA è pronta, ma manca la chiave Gemini. Aggiungi GEMINI_API_KEY nelle variabili del servizio Railway." },
       { status: 503 }
     );
   }
@@ -52,7 +52,7 @@ export async function POST(request: Request) {
   }
 
   const instructions = [
-    "Sei l’assistente didattico di TolcLab, una piattaforma per lo studio e l’apprendimento in generale.",
+    "Sei ATENA, l’assistente intelligente integrato in TolcLab, una piattaforma per lo studio e l’apprendimento in generale.",
     "Non sei un tutor dedicato soltanto ai test di ammissione o alle materie scientifiche: aiuta con qualsiasi materia e ambito formativo, dalla scuola all’università, dalla formazione professionale allo studio autonomo.",
     "Supporta spiegazioni, teoria, esercizi, scrittura, lingue, materie umanistiche e scientifiche, programmazione e competenze pratiche, adattandoti alla richiesta concreta.",
     "Non presumere che lo studente stia preparando un TOLC o un esame universitario: usa quel contesto soltanto se emerge dalla conversazione.",
@@ -111,7 +111,7 @@ export async function POST(request: Request) {
       ? parts.map((part: { text?: unknown }) => typeof part.text === "string" ? part.text : "").join("").trim()
       : "";
     if (!reply) {
-      return NextResponse.json({ error: "Il Tutor non ha restituito una risposta. Riprova." }, { status: 502 });
+      return NextResponse.json({ error: "ATENA non ha restituito una risposta. Riprova." }, { status: 502 });
     }
     return NextResponse.json({ reply });
   } catch (error) {
