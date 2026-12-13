@@ -680,3 +680,15 @@ button { cursor: pointer; }
 .dark-theme .study-plan-query{background:#292139;color:#d5c1ff}
 .dark-theme .study-plan-status.verified{color:#86efac}
 @media(max-width:700px){.study-plan-fields,.study-plan-subject-list{grid-template-columns:1fr}.study-plan-hero{align-items:flex-start;padding:18px}.study-plan-form,.study-plan-results{padding:16px}.study-plan-search-footer,.study-plan-save-row,.study-plan-foot-actions{align-items:stretch;flex-direction:column}.study-plan-primary{width:100%}.study-plan-foot-actions>span{text-align:left}.study-plan-verification{align-items:flex-start;flex-direction:column}}
+
+
+/* ATENA 2.0 - adaptive study modes */
+.tutor-mode-bar { display:flex; align-items:center; gap:7px; padding:10px 22px; border-bottom:1px solid var(--line); background:var(--surface); }
+.tutor-mode-bar>span { margin-right:4px; color:var(--muted); font-size:10px; font-weight:700; }
+.tutor-mode-bar button { border:1px solid var(--line); border-radius:999px; padding:7px 12px; background:var(--canvas); color:var(--muted); font:inherit; font-size:10px; font-weight:650; cursor:pointer; transition:all .15s; }
+.tutor-mode-bar button.active { color:#6d28d9; border-color:#c4b5fd; background:#f3edff; }
+.tutor-mode-bar button:disabled { opacity:.55; cursor:not-allowed; }
+.dark-theme .tutor-mode-bar { background:#171521; }
+.dark-theme .tutor-mode-bar button { background:#211e2d; color:#c4b5fd; border-color:#44345f; }
+.dark-theme .tutor-mode-bar button.active { background:#39275b; border-color:#8b5cf6; color:#ede5ff; }
+@media(max-width:600px) { .tutor-mode-bar { padding:9px 14px; gap:5px; flex-wrap:wrap; } .tutor-mode-bar>span { width:100%; } .tutor-mode-bar button { padding:7px 10px; } }
