@@ -41,11 +41,6 @@ export default function LoginPage() {
         if (!data.session) {
           setMessage("Account creato. Controlla la tua email per confermare la registrazione, poi accedi.");
         } else {
-          await fetch("/api/legacy-link", {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ email, password }),
-          });
           router.push("/onboarding");
           router.refresh();
         }
@@ -67,7 +62,10 @@ export default function LoginPage() {
           const { data: migrated, error: migrationError } = await supabase.auth.signUp({
             email,
             password,
-            options: { emailRedirectTo: `${window.location.origin}/auth/callback?next=/onboarding` },
+            options: {
+              emailRedirectTo: `${window.location.origin}/auth/callback?next=/onboarding`,
+              data: { legacy_migration_pending: true },
+            },
           });
           if (migrationError) throw migrationError;
           if (!migrated.session) {
@@ -76,11 +74,18 @@ export default function LoginPage() {
           }
         }
 
-        await fetch("/api/legacy-link", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ email, password }),
-        });
+        const { data: { user } } = await supabase.auth.getUser();
+        if (user?.user_metadata?.legacy_migration_pending) {
+          const linkResponse = await fetch("/api/legacy-link", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ email, password }),
+          });
+          const linkResult = await linkResponse.json();
+          if (linkResult.linked) {
+            await supabase.auth.updateUser({ data: { legacy_migration_pending: false } });
+          }
+        }
 
         const response = await fetch("/api/onboarding");
         if (response.ok) {
