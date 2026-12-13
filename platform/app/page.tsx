@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import LibraryWorkspace from "./components/library-workspace";
+import PracticeWorkspace from "./components/practice-workspace";
 import {
   Activity, ArrowRight, Bell, BookMarked, BookOpen, BrainCircuit, CalendarDays,
   CheckCircle2, Clock3, FileText, GraduationCap, LayoutDashboard, Library,
@@ -176,6 +177,8 @@ export default function DashboardPage() {
               <div className="section-head"><h3>Attività recenti</h3><button onClick={() => changeSection("Progressi")}>Visualizza progressi <ArrowRight size={12} style={{ display: "inline", marginLeft: 3 }} /></button></div>
               <section className="panel"><div className="empty-state"><div className="empty-icon"><Activity /></div><strong>Ancora nessuna attività</strong><p>Le tue sessioni e i tuoi risultati appariranno qui.</p></div></section>
             </>
+          ) : active === "Esercitati" ? (
+            <PracticeWorkspace />
           ) : section ? (
             <>
               <div className="page-heading"><div><div className="eyebrow">{section.eyebrow}</div><h1>{section.title}</h1><p>{section.description}</p></div><div className="date-chip">TolcLab Workspace</div></div>
