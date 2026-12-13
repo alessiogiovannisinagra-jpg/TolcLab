@@ -1,6 +1,10 @@
 import { NextResponse } from "next/server";
 
-type ChatMessage = { role: "user" | "assistant"; content: string };
+type Attachment = { name: string; mimeType: string; data: string };
+type ChatMessage = { role: "user" | "assistant"; content: string; attachments?: Attachment[] };
+
+const allowedMimeTypes = new Set(["image/jpeg", "image/png", "image/webp", "image/gif", "application/pdf"]);
+const maxAttachmentBytes = 10 * 1024 * 1024;
 
 export async function POST(request: Request) {
   const apiKey = process.env.GEMINI_API_KEY;
@@ -12,7 +16,7 @@ export async function POST(request: Request) {
   }
 
   let body: {
-    subject?: unknown; topic?: unknown; level?: unknown; mode?: unknown; messages?: unknown;
+    topic?: unknown; level?: unknown; mode?: unknown; messages?: unknown;
   };
   try {
     body = await request.json();
@@ -29,7 +33,24 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "La conversazione non è valida o è troppo lunga." }, { status: 400 });
   }
 
-  const subject = typeof body.subject === "string" ? body.subject.slice(0, 80) : "Generale";
+  let totalAttachmentBytes = 0;
+  for (const message of body.messages as ChatMessage[]) {
+    if (message.attachments !== undefined && (!Array.isArray(message.attachments) || message.attachments.length > 4)) {
+      return NextResponse.json({ error: "Allegati non validi." }, { status: 400 });
+    }
+    for (const file of message.attachments || []) {
+      if (!file || typeof file.name !== "string" || file.name.length > 180 ||
+          !allowedMimeTypes.has(file.mimeType) || typeof file.data !== "string" ||
+          !/^[A-Za-z0-9+/]+={0,2}$/.test(file.data)) {
+        return NextResponse.json({ error: "Formato di allegato non valido." }, { status: 400 });
+      }
+      totalAttachmentBytes += Math.floor(file.data.length * 3 / 4);
+      if (totalAttachmentBytes > maxAttachmentBytes) {
+        return NextResponse.json({ error: "Gli allegati della richiesta superano il limite di 10 MB." }, { status: 413 });
+      }
+    }
+  }
+
   const topic = typeof body.topic === "string" ? body.topic.slice(0, 160) : "";
   const level = typeof body.level === "string" ? body.level.slice(0, 40) : "Università";
   const mode = typeof body.mode === "string" ? body.mode.slice(0, 40) : "Guidato";
@@ -37,13 +58,14 @@ export async function POST(request: Request) {
   const instructions = [
     "Sei Tutor TolcLab, un tutor didattico in lingua italiana.",
     "Aiuta lo studente a comprendere davvero: spiega in modo ordinato, progressivo e accurato.",
+    "Quando ricevi immagini o PDF, analizza attentamente il contenuto e riferisciti agli elementi visibili; se una parte è illeggibile, dichiaralo senza inventare.",
     "Non inventare dati, fonti, formule o risultati. Se mancano informazioni, dichiaralo e chiedi il dettaglio necessario.",
     "Nel metodo guidato usa domande socratiche e piccoli passaggi; non dare subito tutta la soluzione se lo studente può ragionare.",
     "Nella modalità teoria struttura la spiegazione con definizioni, intuizione, formule e condizioni di validità.",
     "Nella modalità esercizi guida lo svolgimento un passaggio alla volta e controlla unità di misura e segni.",
     "Nella modalità ripasso usa sintesi e domande di verifica.",
     "Adatta il livello allo studente e mantieni un tono incoraggiante, senza essere prolisso.",
-    "Contesto sessione: materia " + subject + "; argomento " + (topic || "da definire") + "; livello " + level + "; metodo " + mode + ".",
+    "Contesto sessione: argomento " + (topic || "da definire") + "; livello " + level + "; metodo " + mode + ".",
     "Se lo studente chiede una soluzione, mostra i passaggi essenziali e poi una breve verifica della comprensione."
   ].join("\n");
 
@@ -60,7 +82,12 @@ export async function POST(request: Request) {
           systemInstruction: { parts: [{ text: instructions }] },
           contents: (body.messages as ChatMessage[]).map((m) => ({
             role: m.role === "assistant" ? "model" : "user",
-            parts: [{ text: m.content }],
+            parts: [
+              { text: m.content || (m.attachments?.length ? "Analizza gli allegati e aiutami a comprenderli." : "") },
+              ...(m.attachments || []).map((file) => ({
+                inlineData: { mimeType: file.mimeType, data: file.data },
+              })),
+            ],
           })),
           generationConfig: { maxOutputTokens: 1200, temperature: 0.4 },
         }),
