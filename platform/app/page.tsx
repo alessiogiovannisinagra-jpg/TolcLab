@@ -196,7 +196,7 @@ export default function DashboardPage() {
         <div className="ai-panel-head"><div className="ai-title"><div className="metric-icon"><BrainCircuit /></div><strong>AI Tutor</strong></div><button className="icon-button" aria-label="Chiudi AI Tutor" onClick={() => setAssistantOpen(false)}><X /></button></div>
         <p>Il tuo assistente per comprendere concetti, organizzare lo studio e lavorare sulle risorse.</p>
         <input className="ai-input" placeholder="L'assistente non è ancora attivo" disabled />
-        <p className="ai-disclaimer">Anteprima interfaccia: l'assistente AI non è ancora collegato a un modello. L&apos;integrazione verrà sviluppata in una fase successiva.</p>
+        <p className="ai-disclaimer">Anteprima interfaccia: l&apos;assistente AI non è ancora collegato a un modello. L&apos;integrazione verrà sviluppata in una fase successiva.</p>
       </aside>}
     </main>
   );
