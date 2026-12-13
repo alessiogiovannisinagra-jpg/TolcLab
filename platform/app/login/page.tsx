@@ -41,12 +41,47 @@ export default function LoginPage() {
         if (!data.session) {
           setMessage("Account creato. Controlla la tua email per confermare la registrazione, poi accedi.");
         } else {
+          await fetch("/api/legacy-link", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ email, password }),
+          });
           router.push("/onboarding");
           router.refresh();
         }
       } else {
         const { error: authError } = await supabase.auth.signInWithPassword({ email, password });
-        if (authError) throw authError;
+        if (authError) {
+          const legacyResponse = await fetch("/api/legacy-verify", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ email, password }),
+          });
+          const legacyResult = await legacyResponse.json();
+          if (!legacyResult.valid) {
+            throw new Error(legacyResult.setupRequired
+              ? "La migrazione degli account storici non è ancora stata attivata."
+              : "Email o password non corrette.");
+          }
+
+          const { data: migrated, error: migrationError } = await supabase.auth.signUp({
+            email,
+            password,
+            options: { emailRedirectTo: `${window.location.origin}/auth/callback?next=/onboarding` },
+          });
+          if (migrationError) throw migrationError;
+          if (!migrated.session) {
+            setMessage("Abbiamo riconosciuto il tuo account TolcLab esistente. Conferma l'email dal messaggio che ti abbiamo inviato; poi accedi con la stessa password.");
+            return;
+          }
+        }
+
+        await fetch("/api/legacy-link", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ email, password }),
+        });
+
         const response = await fetch("/api/onboarding");
         if (response.ok) {
           const result = await response.json();
