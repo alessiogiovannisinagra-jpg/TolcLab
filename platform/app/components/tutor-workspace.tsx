@@ -98,7 +98,7 @@ function FormattedAnswer({ content }: { content: string }) {
 
 export default function TutorWorkspace({ onClose }: { onClose: () => void }) {
   const [messages, setMessages] = useState<Message[]>([
-    { role: "assistant", content: "Ciao! Sono il Tutor TolcLab. Possiamo partire da un argomento, chiarire un passaggio teorico oppure svolgere un esercizio insieme. Scrivimi cosa stai studiando o allega una foto, una pagina o un PDF." }
+    { role: "assistant", content: "Ciao! Sono l’assistente didattico di TolcLab. Posso aiutarti a studiare qualsiasi materia, chiarire un concetto, lavorare su un esercizio, scrivere o approfondire un argomento. Dimmi cosa ti serve oppure allega un documento o una foto." }
   ]);
   const [draft, setDraft] = useState("");
   const [attachments, setAttachments] = useState<Attachment[]>([]);
@@ -163,7 +163,7 @@ export default function TutorWorkspace({ onClose }: { onClose: () => void }) {
 
   function submit(e: FormEvent<HTMLFormElement>) { e.preventDefault(); void sendMessage(draft); }
   function reset() {
-    setMessages([{ role: "assistant", content: "Nuova sessione avviata. Da cosa vuoi partire? Scrivi la tua domanda o allega del materiale." }]);
+    setMessages([{ role: "assistant", content: "Nuova sessione avviata. Di cosa vuoi occuparti? Scrivi la tua richiesta o allega del materiale." }]);
     setAttachments([]); setAttachmentBytes(0); setError("");
   }
   async function copyMessage(content: string, index: number) {
@@ -177,11 +177,11 @@ export default function TutorWorkspace({ onClose }: { onClose: () => void }) {
   ];
 
   return (
-    <aside className="tutor-overlay" aria-label="Tutor TolcLab">
+    <aside className="tutor-overlay" aria-label="Assistente didattico TolcLab">
       <section className="tutor-window">
         <header className="tutor-header">
           <div className="tutor-brand-icon"><BrainCircuit size={21} /></div>
-          <div className="tutor-heading"><strong>Tutor TolcLab</strong><span><i /> Il tuo spazio di studio</span></div>
+          <div className="tutor-heading"><strong>Assistente TolcLab</strong><span><i /> Il tuo spazio di studio</span></div>
           <button className="tutor-new-session" onClick={reset}><Plus size={15} /><span>Nuova sessione</span></button>
           <button className="icon-button" aria-label="Chiudi Tutor" onClick={onClose}><X size={18} /></button>
         </header>
