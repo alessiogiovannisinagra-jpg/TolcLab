@@ -692,3 +692,27 @@ button { cursor: pointer; }
 .dark-theme .tutor-mode-bar button { background:#211e2d; color:#c4b5fd; border-color:#44345f; }
 .dark-theme .tutor-mode-bar button.active { background:#39275b; border-color:#8b5cf6; color:#ede5ff; }
 @media(max-width:600px) { .tutor-mode-bar { padding:9px 14px; gap:5px; flex-wrap:wrap; } .tutor-mode-bar>span { width:100%; } .tutor-mode-bar button { padding:7px 10px; } }
+
+
+/* Account access */
+.account-button {
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  min-height:34px;
+  padding:0 13px;
+  border:1px solid #ddd6fe;
+  border-radius:9px;
+  background:#f5f1ff;
+  color:#6d28d9;
+  text-decoration:none;
+  font-size:11px;
+  font-weight:750;
+  white-space:nowrap;
+}
+.account-button:hover { background:#ede7ff; border-color:#c4b5fd; }
+.account-button:disabled { opacity:.6; cursor:wait; }
+.dark-theme .account-button { background:#34264f; border-color:#493765; color:#d5c1ff; }
+@media(max-width:600px) {
+  .account-button { min-height:32px; padding:0 10px; font-size:10px; }
+}
