@@ -413,3 +413,49 @@ button { cursor: pointer; }
 .dashboard-subject-tags{display:flex;flex-wrap:wrap;gap:7px;margin-top:12px}
 .dashboard-subject-tags span{display:inline-flex;align-items:center;padding:5px 9px;border-radius:999px;background:#f3e8ff;color:#6d28d9;font-size:10px;font-weight:700}
 .dark-theme .dashboard-subject-tags span{background:rgba(124,58,237,.2);color:#c4b5fd}
+
+
+/* Tutor workspace */
+.tutor-overlay { position:fixed; z-index:50; inset:0; display:flex; justify-content:flex-end; background:#17132945; backdrop-filter:blur(3px); }
+.tutor-window { width:min(680px,100%); height:100%; display:flex; flex-direction:column; background:var(--surface); color:var(--ink); box-shadow:-16px 0 55px #21143b24; }
+.tutor-header { display:flex; align-items:center; gap:11px; padding:17px 20px; border-bottom:1px solid var(--line); }
+.tutor-brand-icon { width:38px; height:38px; display:grid; place-items:center; border-radius:12px; color:white; background:var(--violet); }
+.tutor-heading { display:grid; gap:3px; flex:1; }
+.tutor-heading strong { font-size:14px; }
+.tutor-heading span { display:flex; align-items:center; gap:6px; color:var(--muted); font-size:10px; }
+.tutor-heading i { width:7px; height:7px; border-radius:50%; background:#16a34a; }
+.tutor-settings { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:10px; padding:15px 20px; border-bottom:1px solid var(--line); background:var(--canvas); }
+.tutor-settings label { display:grid; gap:6px; color:var(--muted); font-size:10px; font-weight:700; }
+.tutor-settings select,.tutor-settings input { width:100%; min-width:0; border:1px solid var(--line); border-radius:8px; padding:9px 10px; outline:0; background:var(--surface); color:var(--ink); font-size:11px; }
+.tutor-settings .tutor-topic { grid-column:1/-1; }
+.tutor-chat { flex:1; min-height:0; overflow-y:auto; padding:22px 20px; display:flex; flex-direction:column; gap:15px; }
+.tutor-message { max-width:88%; display:flex; align-items:flex-start; gap:8px; }
+.tutor-message>div { white-space:pre-wrap; font-size:12px; line-height:1.75; padding:12px 14px; border-radius:13px; }
+.tutor-message.assistant>div { background:var(--canvas); border:1px solid var(--line); }
+.tutor-message.user { align-self:flex-end; }
+.tutor-message.user>div { color:white; background:var(--violet); border-radius:13px 13px 3px 13px; }
+.tutor-message-icon { color:var(--violet); padding-top:12px; }
+.tutor-starters { display:grid; gap:8px; margin:4px 0 0 23px; max-width:360px; }
+.tutor-starters button { text-align:left; border:1px solid #e6dcfa; background:#faf8ff; color:#6840a5; border-radius:9px; padding:10px 12px; font-size:11px; }
+.tutor-thinking { display:flex; align-items:center; gap:8px; color:var(--muted); font-size:11px; }
+.tutor-thinking svg { animation:tutor-spin 1s linear infinite; }
+@keyframes tutor-spin { to { transform:rotate(360deg); } }
+.tutor-error { border:1px solid #fecaca; background:#fff7f7; color:#b91c1c; border-radius:9px; padding:11px 12px; font-size:11px; line-height:1.5; }
+.tutor-composer { display:flex; align-items:flex-end; gap:10px; margin:0 20px; padding:10px; border:1px solid var(--line); border-radius:13px; background:var(--canvas); }
+.tutor-composer textarea { flex:1; min-width:0; resize:vertical; max-height:130px; border:0; outline:0; background:transparent; color:var(--ink); font:inherit; font-size:12px; line-height:1.6; }
+.tutor-composer button { width:38px; height:38px; flex:0 0 38px; display:grid; place-items:center; border:0; border-radius:10px; background:var(--violet); color:white; }
+.tutor-composer button:disabled { opacity:.4; cursor:not-allowed; }
+.tutor-footer { display:flex; align-items:center; gap:7px; padding:12px 20px 16px; color:var(--muted); font-size:9px; line-height:1.5; }
+.dark-theme .tutor-settings { background:#171521; }
+.dark-theme .tutor-settings select,.dark-theme .tutor-settings input,.dark-theme .tutor-composer { background:#171521; color:var(--ink); border-color:var(--line); }
+.dark-theme .tutor-message.assistant>div { background:#211e2d; border-color:var(--line); }
+.dark-theme .tutor-starters button { background:#292139; border-color:#44345f; color:#d5c1ff; }
+.dark-theme .tutor-error { background:#321f27; border-color:#6b303b; color:#fecaca; }
+@media (max-width:600px) {
+  .tutor-window { width:100%; }
+  .tutor-header { padding:13px 14px; }
+  .tutor-settings { padding:12px 14px; gap:8px; }
+  .tutor-chat { padding:17px 14px; }
+  .tutor-composer { margin:0 14px; }
+  .tutor-footer { padding:10px 14px 13px; }
+}
