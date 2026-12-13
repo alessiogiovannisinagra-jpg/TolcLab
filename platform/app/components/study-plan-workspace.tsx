@@ -71,7 +71,7 @@ export default function StudyPlanWorkspace() {
           course: result.profile.course_name,
           year: result.profile.academic_year || "2026/2027",
           curriculum: result.profile.curriculum || "",
-          subjects: result.subjects.map((s: any) => ({ name: s.subject_name, semester: s.semester, cfu: s.cfu, code: s.subject_code, status: s.status })),
+          subjects: (result.subjects as Array<{ subject_name: string; semester: string | null; cfu: number | null; subject_code: string | null; status: string | null }>).map((subject) => ({ name: subject.subject_name, semester: subject.semester, cfu: subject.cfu, code: subject.subject_code, status: subject.status ?? "da_iniziare" })),
           sources: result.profile.plan_sources || [],
           searchQueries: [],
           verified: Boolean(result.profile.plan_verified),
