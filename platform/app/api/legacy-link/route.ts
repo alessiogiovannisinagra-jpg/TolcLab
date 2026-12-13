@@ -14,33 +14,17 @@ export async function POST(request: Request) {
       return NextResponse.json({ linked: false }, { status: 400 });
     }
 
-    const { data: valid, error: verifyError } = await supabase.rpc("verify_legacy_account", {
+    const { data, error } = await supabase.rpc("link_legacy_account", {
       p_email: email,
       p_password: password,
     });
-    if (verifyError || valid !== true) return NextResponse.json({ linked: false });
-
-    const { data: existing } = await supabase
-      .from("legacy_account_links")
-      .select("legacy_user_id")
-      .eq("auth_user_id", user.id)
-      .maybeSingle();
-
-    if (existing) return NextResponse.json({ linked: true });
-
-    const { error } = await supabase.from("legacy_account_links").insert({
-      auth_user_id: user.id,
-      legacy_user_id: 0,
-      legacy_email: email,
-    });
 
     if (error) {
-      // The legacy integer ID is resolved by a narrowly scoped database function.
-      console.error("Legacy account link placeholder rejected:", error.message);
+      console.error("Legacy account link unavailable:", error.message);
       return NextResponse.json({ linked: false });
     }
 
-    return NextResponse.json({ linked: true });
+    return NextResponse.json({ linked: data === true });
   } catch {
     return NextResponse.json({ linked: false }, { status: 400 });
   }
