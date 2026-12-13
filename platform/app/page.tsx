@@ -7,7 +7,7 @@ import { createClient as createSupabaseClient } from "@/lib/supabase/client";
 import {
   Activity, ArrowRight, Bell, BookMarked, BookOpen, BrainCircuit, CalendarDays,
   CheckCircle2, Clock3, FileText, GraduationCap, LayoutDashboard, Library,
-  LogOut, Menu, Moon, Search, Settings2, Sparkles, Sun, Target, TrendingUp, X
+  Menu, Moon, Search, Settings2, Sparkles, Sun, Target, TrendingUp, X
 } from "lucide-react";
 
 const navigation = [
@@ -105,10 +105,8 @@ export default function DashboardPage() {
       }).catch(() => undefined);
   }, []);
 
-  const signOut = async () => {
-    const supabase = createSupabaseClient();
-    await supabase.auth.signOut();
-    window.location.href = "/login";
+  const signOut = () => {
+    window.location.href = "/";
   };
 
   const changeSection = (section: string) => {
@@ -155,7 +153,7 @@ export default function DashboardPage() {
             <button className="icon-button" aria-label="Apri AI Tutor" onClick={() => setAssistantOpen(true)}><BrainCircuit /></button>
             <button className="icon-button" aria-label={darkMode ? "Attiva tema chiaro" : "Attiva tema scuro"} onClick={() => setDarkMode(!darkMode)}>{darkMode ? <Sun /> : <Moon />}</button>
             <button className="icon-button" aria-label="Notifiche"><Bell /></button>
-            <button className="icon-button" aria-label="Esci da TolcLab" onClick={signOut}><LogOut /></button>
+            <div className="avatar" title="TolcLab">TL</div>
             <div className="avatar" title="Profilo">TL</div>
           </div>
         </header>
