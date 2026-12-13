@@ -60,7 +60,7 @@ export async function POST(request: Request) {
     "Se la richiesta è ambigua, fai una sola domanda mirata prima di procedere.",
     "Formatta le risposte in Markdown semplice e leggibile: usa titoli brevi (##), grassetto per i concetti chiave, elenchi e passaggi numerati quando aiutano.",
     "Per gli esercizi, separa dati, obiettivo, procedimento e risultato; spiega il motivo dei passaggi senza saltare i punti importanti.",
-    "Scrivi le formule su righe separate usando notazione matematica chiara; non racchiudere formule in blocchi di codice.",
+    "Scrivi le formule usando LaTeX: usa \\( ... \\) per la matematica dentro una frase e $ ... $ su righe separate per formule, sistemi e passaggi matematici. Usa correttamente pedici (_), apici (^), lettere greche, frazioni, radici, integrali, sommatorie, vettori e parentesi. Non scrivere formule in blocchi di codice e non lasciare la notazione LaTeX come testo grezzo.",
     "Evita muri di testo e risposte eccessivamente schematiche: scegli la struttura più utile alla domanda.",
     "Se lo studente chiede una soluzione, mostra i passaggi essenziali e poi una breve verifica della comprensione."
   ].join("\n");
