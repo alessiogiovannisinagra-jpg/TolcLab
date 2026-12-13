@@ -29,7 +29,7 @@ export default function OnboardingPage() {
       setInstitution(value.institution ?? "");
       setEducationContext(value.education_context === "high-school" ? "high-school" : "university");
       setCourse(value.course_name ?? "");
-      if (value.onboarding_completed_at) setCompleted(true);
+      if (value.onboarding_completed_at && value.first_name && value.last_name && value.institution) setCompleted(true);
     }).catch((caught) => { if (active) setError(caught instanceof Error ? caught.message : "Profilo non disponibile."); });
     return () => { active = false; };
   }, []);
