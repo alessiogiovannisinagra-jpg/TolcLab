@@ -92,7 +92,7 @@ export default function OnboardingPage() {
             {step === 1 && <>
               <div className="onboarding-step-kicker">01 / OBIETTIVO</div>
               <h2>Cosa vuoi ottenere con TolcLab?</h2>
-              <p className="onboarding-step-description">Scegli l'obiettivo che descrive meglio ciò che vuoi fare. Potrai cambiarlo in seguito.</p>
+              <p className="onboarding-step-description">Scegli l&apos;obiettivo che descrive meglio ciò che vuoi fare. Potrai cambiarlo in seguito.</p>
               <div className="onboarding-goal-list">
                 {goals.map(({ id, title, description, icon: Icon }) => <button type="button" key={id} onClick={() => setGoal(id)} className={goal === id ? "onboarding-goal selected" : "onboarding-goal"} aria-pressed={goal === id}>
                   <span className="onboarding-choice-icon"><Icon size={19} /></span><span className="onboarding-choice-copy"><strong>{title}</strong><small>{description}</small></span><span className="onboarding-radio">{goal === id && <span />}</span>
@@ -133,7 +133,7 @@ export default function OnboardingPage() {
             <div className="onboarding-complete-icon"><Check size={27} /></div>
             <div className="onboarding-step-kicker">CONFIGURAZIONE COMPLETATA</div>
             <h2>Il tuo spazio è pronto.</h2>
-            <p className="onboarding-step-description">Ecco le preferenze che hai scelto. In questa anteprima non vengono ancora salvate nell'account.</p>
+            <p className="onboarding-step-description">Ecco le preferenze che hai scelto. In questa anteprima non vengono ancora salvate nell&apos;account.</p>
             <div className="onboarding-summary"><div><small>OBIETTIVO</small><strong>{goal ? goalLabels[goal] : "Non specificato"}</strong></div><div><small>AREE DI STUDIO</small><div className="onboarding-summary-chips">{selectedSubjects.length ? selectedSubjects.map((item) => <span key={item}>{item}</span>) : <strong>Nessuna selezione</strong>}</div></div><div><small>CONTESTO</small><strong>{context ? contextLabels[context] : "Non specificato"}</strong>{context === "university" && (course || year) && <small>{[course, year].filter(Boolean).join(" · ")}</small>}{context === "other" && other && <small>{other}</small>}</div></div>
             <Link href="/" className="onboarding-next onboarding-dashboard-link">Vai alla dashboard <ArrowRight size={15} /></Link>
           </>}
