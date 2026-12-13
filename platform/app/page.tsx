@@ -3,7 +3,6 @@
 import { useEffect, useState } from "react";
 import LibraryWorkspace from "./components/library-workspace";
 import PracticeWorkspace from "./components/practice-workspace";
-import { createClient as createSupabaseClient } from "@/lib/supabase/client";
 import {
   Activity, ArrowRight, Bell, BookMarked, BookOpen, BrainCircuit, CalendarDays,
   CheckCircle2, Clock3, FileText, GraduationCap, LayoutDashboard, Library,
@@ -104,10 +103,6 @@ export default function DashboardPage() {
         setLearningSubjects((result.subjects ?? []).map((item: { subject_name: string }) => item.subject_name));
       }).catch(() => undefined);
   }, []);
-
-  const signOut = () => {
-    window.location.href = "/";
-  };
 
   const changeSection = (section: string) => {
     setActive(section);
