@@ -112,9 +112,9 @@ export default function LibraryWorkspace() {
           <div className="library-ai-content">
             <span className="library-empty-label">AI RESOURCE DISCOVERY</span>
             <h3>Che cosa vuoi imparare?</h3>
-            <p>Descrivi un argomento, un dubbio o un obiettivo. L'esplorazione assistita ti aiuterà a individuare le risorse più pertinenti quando il motore AI sarà collegato.</p>
+            <p>Descrivi un argomento, un dubbio o un obiettivo. L&apos;esplorazione assistita ti aiuterà a individuare le risorse più pertinenti quando il motore AI sarà collegato.</p>
             <div className="library-ai-input"><Search size={16} /><input placeholder="Es. Voglio capire le basi dell'elettromagnetismo..." disabled /><button disabled><Sparkles size={14} /> Esplora</button></div>
-            <span className="library-ai-note">Anteprima dell'interfaccia · AI non ancora collegata</span>
+            <span className="library-ai-note">Anteprima dell&apos;interfaccia · AI non ancora collegata</span>
           </div>
         </section>
       )}
