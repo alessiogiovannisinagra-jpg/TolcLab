@@ -6,6 +6,11 @@ export const runtime = "nodejs";
 
 export async function POST(request: NextRequest) {
   try {
+    const origin = request.headers.get("origin");
+    if (origin && new URL(origin).origin !== request.nextUrl.origin) {
+      return NextResponse.json({ error: "Richiesta non autorizzata." }, { status: 403 });
+    }
+
     const body = await request.json();
     const email = typeof body.email === "string" ? body.email.trim().toLowerCase() : "";
     const password = typeof body.password === "string" ? body.password : "";
@@ -61,7 +66,7 @@ export async function POST(request: NextRequest) {
 
     const { error: signInError } = await supabase.auth.signInWithPassword({ email, password });
     if (signInError) {
-      return NextResponse.json({ error: "Account creato. Ora puoi accedere con email e password." }, { status: 201 });
+      return NextResponse.json({ error: "Account creato, ma accesso automatico non riuscito. Torna alla schermata di accesso." }, { status: 503 });
     }
 
     response.headers.set("Cache-Control", "no-store");
