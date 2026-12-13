@@ -1,4 +1,3 @@
-import { createClient as createSupabaseClient } from "@supabase/supabase-js";
 import { createServerClient } from "@supabase/ssr";
 import { NextRequest, NextResponse } from "next/server";
 
@@ -17,42 +16,62 @@ export async function POST(request: NextRequest) {
     const email = typeof body.email === "string" ? body.email.trim().toLowerCase() : "";
     const password = typeof body.password === "string" ? body.password : "";
 
-    if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+    if (!email || !/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email)) {
       return NextResponse.json({ error: "Inserisci un indirizzo email valido." }, { status: 400 });
     }
     if (password.length < 8) {
       return NextResponse.json({ error: "La password deve contenere almeno 8 caratteri." }, { status: 400 });
     }
 
-    const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
+    const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL?.replace(/\\/+$/, "");
     const anonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
-    const serviceRoleKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
-    if (!supabaseUrl || !anonKey || !serviceRoleKey) {
+    const secretKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
+
+    if (!supabaseUrl || !anonKey || !secretKey) {
       console.error("Auth registration configuration missing:", {
-        url: Boolean(supabaseUrl), anonKey: Boolean(anonKey), serviceRoleKey: Boolean(serviceRoleKey),
+        url: Boolean(supabaseUrl), anonKey: Boolean(anonKey), secretKey: Boolean(secretKey),
       });
       return NextResponse.json({ error: "Registrazione non configurata. Contatta l'assistenza." }, { status: 503 });
     }
 
-    const admin = createSupabaseClient(supabaseUrl, serviceRoleKey, {
-      auth: { autoRefreshToken: false, persistSession: false, detectSessionInUrl: false },
-    });
-    const { data: created, error: createError } = await admin.auth.admin.createUser({
-      email, password, email_confirm: true,
+    // Use the Auth Admin REST endpoint directly. New sb_secret keys are opaque API
+    // keys and must be sent in the apikey header, not treated as legacy JWTs.
+    const createResponse = await fetch(`${supabaseUrl}/auth/v1/admin/users`, {
+      method: "POST",
+      headers: {
+        apikey: secretKey,
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({ email, password, email_confirm: true }),
+      cache: "no-store",
     });
 
-    if (createError || !created.user) {
-      const message = createError?.message ?? "No user returned";
-      const code = createError?.code ?? "unknown";
-      console.error("Supabase admin.createUser failed:", { code, message });
+    const createResult = await createResponse.json().catch(() => ({}));
+    if (!createResponse.ok || !createResult.id) {
+      const message = typeof createResult.msg === "string"
+        ? createResult.msg
+        : typeof createResult.message === "string"
+          ? createResult.message
+          : typeof createResult.error_description === "string"
+            ? createResult.error_description
+            : `Auth Admin HTTP ${createResponse.status}`;
+      const code = typeof createResult.code === "string" ? createResult.code : "unknown";
+      console.error("Supabase Auth Admin REST failed:", {
+        status: createResponse.status, code, message,
+      });
+
       const normalized = message.toLowerCase();
-      const alreadyExists = normalized.includes("already") || normalized.includes("registered") || code === "email_exists";
-      const rateLimited = createError?.status === 429 || normalized.includes("rate limit") || normalized.includes("too many requests");
-      const unauthorized = createError?.status === 401 || createError?.status === 403 || normalized.includes("invalid api key") || normalized.includes("unauthorized");
+      const alreadyExists = createResponse.status === 422 ||
+        normalized.includes("already") || normalized.includes("registered") || code === "email_exists";
+      const rateLimited = createResponse.status === 429 ||
+        normalized.includes("rate limit") || normalized.includes("too many requests");
+      const unauthorized = createResponse.status === 401 || createResponse.status === 403 ||
+        normalized.includes("invalid api key") || normalized.includes("unauthorized");
+
       return NextResponse.json(
         { error: alreadyExists ? "Questo indirizzo email risulta già registrato. Prova ad accedere." :
           rateLimited ? "Supabase sta limitando temporaneamente le registrazioni. Riprova più tardi." :
-          unauthorized ? "Configurazione Supabase non autorizzata: verifica la chiave server del progetto." :
+          unauthorized ? "La chiave server non è valida per il progetto Supabase configurato." :
           "Supabase non ha accettato la creazione dell'account. Il motivo è stato registrato per la diagnosi." },
         { status: alreadyExists ? 409 : rateLimited ? 429 : unauthorized ? 503 : 502 },
       );
@@ -71,11 +90,16 @@ export async function POST(request: NextRequest) {
         },
       },
     });
+
     const { error: signInError } = await supabase.auth.signInWithPassword({ email, password });
     if (signInError) {
       console.error("Auth registration session creation failed:", signInError.message);
-      return NextResponse.json({ error: "Account creato, ma accesso automatico non riuscito. Prova ad accedere." }, { status: 503 });
+      return NextResponse.json(
+        { error: "Account creato, ma accesso automatico non riuscito. Prova ad accedere." },
+        { status: 503 },
+      );
     }
+
     response.headers.set("Cache-Control", "no-store");
     return response;
   } catch (error) {
