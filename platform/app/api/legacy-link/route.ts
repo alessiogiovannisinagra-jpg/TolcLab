@@ -14,6 +14,13 @@ export async function POST(request: Request) {
       return NextResponse.json({ linked: false }, { status: 400 });
     }
 
+    const { data: existing } = await supabase
+      .from("legacy_account_links")
+      .select("legacy_user_id")
+      .eq("auth_user_id", user.id)
+      .maybeSingle();
+    if (existing) return NextResponse.json({ linked: true });
+
     const { data, error } = await supabase.rpc("link_legacy_account", {
       p_email: email,
       p_password: password,
