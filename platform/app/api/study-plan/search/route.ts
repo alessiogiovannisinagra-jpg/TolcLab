@@ -44,7 +44,7 @@ export async function POST(request: Request) {
       headers: { "x-goog-api-key": apiKey, "Content-Type": "application/json" },
       body: JSON.stringify({
         contents: [{ role: "user", parts: [{ text: prompt }] }],
-        tools: [{ google_search: {} }],
+        tools: [{ googleSearch: {} }],
         generationConfig: { temperature: 0.1, maxOutputTokens: 3500, responseMimeType: "application/json" },
       }),
       signal: AbortSignal.timeout(60000),
