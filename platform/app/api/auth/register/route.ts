@@ -7,8 +7,13 @@ export const runtime = "nodejs";
 export async function POST(request: NextRequest) {
   try {
     const origin = request.headers.get("origin");
-    if (origin && new URL(origin).origin !== request.nextUrl.origin) {
-      return NextResponse.json({ error: "Richiesta non autorizzata." }, { status: 403 });
+    if (origin) {
+      const originUrl = new URL(origin);
+      const forwardedHost = request.headers.get("x-forwarded-host")?.split(",")[0].trim();
+      const requestHost = forwardedHost || request.headers.get("host");
+      if (!requestHost || originUrl.host !== requestHost) {
+        return NextResponse.json({ error: "Richiesta non autorizzata." }, { status: 403 });
+      }
     }
 
     const body = await request.json();
