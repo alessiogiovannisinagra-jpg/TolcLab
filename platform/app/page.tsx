@@ -3,15 +3,17 @@
 import { useEffect, useState } from "react";
 import LibraryWorkspace from "./components/library-workspace";
 import PracticeWorkspace from "./components/practice-workspace";
+import StudyPlanWorkspace from "./components/study-plan-workspace";
 import TutorWorkspace from "./components/tutor-workspace";
 import {
   Activity, ArrowRight, Bell, BookMarked, BookOpen, BrainCircuit, CalendarDays,
   CheckCircle2, Clock3, FileText, GraduationCap, LayoutDashboard, Library,
-  Menu, Moon, Search, Settings2, Sparkles, Sun, Target, TrendingUp, X
+  Menu, Moon, Search, Settings2, Sparkles, Sun, Target, TrendingUp, X, Route
 } from "lucide-react";
 
 const navigation = [
   { label: "Overview", icon: LayoutDashboard },
+  { label: "Il mio percorso", icon: Route },
   { label: "Biblioteca", icon: Library },
   { label: "Studia", icon: BookOpen },
   { label: "Esercitati", icon: Target },
@@ -81,6 +83,7 @@ const learningGoalDescriptions: Record<string, string> = {
 };
 
 const quickLinks = [
+  { title: "Il mio percorso", description: "Collega il tuo piano di studi", icon: Route, section: "Il mio percorso" },
   { title: "Biblioteca", description: "Esplora le risorse didattiche", icon: Library, section: "Biblioteca" },
   { title: "Area Studio", description: "Organizza il tuo apprendimento", icon: BookOpen, section: "Studia" },
   { title: "Esercitazioni", description: "Mettiti alla prova", icon: Target, section: "Esercitati" },
@@ -161,7 +164,9 @@ export default function DashboardPage() {
         )}
 
         <div className="content">
-          {active === "Biblioteca" ? (
+          {active === "Il mio percorso" ? (
+            <StudyPlanWorkspace />
+          ) : active === "Biblioteca" ? (
             <LibraryWorkspace />
           ) : active === "Overview" ? (
             <>
@@ -190,7 +195,7 @@ export default function DashboardPage() {
                 ))}
               </section>
               <div className="two-columns">
-                <section><div className="section-head"><h3>I miei percorsi</h3><button onClick={() => changeSection("Biblioteca")}>Vai alla Biblioteca <ArrowRight size={12} style={{ display: "inline", marginLeft: 3 }} /></button></div><div className="panel"><div className="empty-state"><div className="empty-icon"><BookMarked /></div><strong>Il tuo percorso inizia qui</strong><p>Quando aggiungerai un percorso, lo troverai in questa sezione.</p></div></div></section>
+                <section><div className="section-head"><h3>I miei percorsi</h3><button onClick={() => changeSection("Il mio percorso")}>Gestisci percorso <ArrowRight size={12} style={{ display: "inline", marginLeft: 3 }} /></button></div><div className="panel"><div className="empty-state"><div className="empty-icon"><BookMarked /></div><strong>Il tuo percorso inizia qui</strong><p>Importa il tuo piano di studi e organizza le materie da qui.</p></div></div></section>
                 <section><div className="section-head"><h3>Continua ad apprendere</h3><button onClick={() => changeSection("Studia")}>Apri Studio <ArrowRight size={12} style={{ display: "inline", marginLeft: 3 }} /></button></div><div className="panel"><div className="empty-state"><div className="empty-icon"><FileText /></div><strong>Nessuna attività recente</strong><p>Le risorse aperte compariranno qui.</p></div></div></section>
               </div>
               <div className="section-head"><h3>Accesso rapido</h3><span className="subtle-note">I tuoi strumenti</span></div>
