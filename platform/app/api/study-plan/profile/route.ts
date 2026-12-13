@@ -71,5 +71,11 @@ export async function POST(request: Request) {
     console.error("Course plan save failed:", error.message);
     return NextResponse.json({ error: "Salvataggio cloud non disponibile. Verifica la migrazione Profilo Didattico su Supabase." }, { status: 503 });
   }
+  await supabase.from("learning_activity_events").insert({
+    user_id: user.id,
+    event_type: "subject_status",
+    title: "Piano di studi aggiornato",
+    metadata: { institution: plan.institution.slice(0, 180), course: plan.course.slice(0, 180), subjects: normalized.length },
+  });
   return NextResponse.json({ success: true, subjects: normalized.length, updatedAt: new Date().toISOString() });
 }

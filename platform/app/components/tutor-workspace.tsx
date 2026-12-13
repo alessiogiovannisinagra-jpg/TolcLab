@@ -6,7 +6,8 @@ import "katex/dist/katex.min.css";
 import type { ChangeEvent, FormEvent, ReactNode } from "react";
 import { BrainCircuit, Send, X, Sparkles, RotateCcw, LoaderCircle, Paperclip, FileText, Image as ImageIcon, Copy, Check, Plus, ArrowDown, BookOpen, GraduationCap, Calculator, Lightbulb } from "lucide-react";
 
-type Attachment = { name: string; mimeType: string; data: string };
+type Attachment = { name: string; mimeType: string; data?: string };
+type ConversationSummary = { id: string; title: string; mode: TutorMode; updated_at: string };
 type Message = { role: "user" | "assistant"; content: string; attachments?: Attachment[] };
 type TutorMode = "learn" | "practice" | "check" | "review";
 const tutorModes: { id: TutorMode; label: string }[] = [
@@ -112,12 +113,84 @@ export default function TutorWorkspace({ onClose }: { onClose: () => void }) {
   const [attachmentBytes, setAttachmentBytes] = useState(0);
   const [loading, setLoading] = useState(false);
   const [mode, setMode] = useState<TutorMode>("learn");
+  const [conversationId, setConversationId] = useState<string | null>(null);
+  const [history, setHistory] = useState<ConversationSummary[]>([]);
+  const [showHistory, setShowHistory] = useState(false);
   const [error, setError] = useState("");
   const [copiedIndex, setCopiedIndex] = useState<number | null>(null);
   const fileInput = useRef<HTMLInputElement>(null);
   const chatEnd = useRef<HTMLDivElement>(null);
 
   useEffect(() => { chatEnd.current?.scrollIntoView({ behavior: "smooth", block: "end" }); }, [messages, loading]);
+
+  useEffect(() => {
+    let active = true;
+    async function restoreLatest() {
+      try {
+        const listResponse = await fetch("/api/tutor/conversations", { cache: "no-store" });
+        if (!listResponse.ok) return;
+        const listData = await listResponse.json();
+        const conversations = (listData.conversations ?? []) as ConversationSummary[];
+        if (!active) return;
+        setHistory(conversations);
+        if (!conversations.length) return;
+        const response = await fetch("/api/tutor/conversations?id=" + encodeURIComponent(conversations[0].id), { cache: "no-store" });
+        if (!response.ok) return;
+        const result = await response.json();
+        if (!active || !result.conversation) return;
+        setConversationId(result.conversation.id);
+        setMode(result.conversation.mode ?? "learn");
+        if (Array.isArray(result.conversation.messages) && result.conversation.messages.length) {
+          setMessages(result.conversation.messages as Message[]);
+        }
+      } catch { /* La cronologia resta opzionale se non c'è connessione. */ }
+    }
+    void restoreLatest();
+    return () => { active = false; };
+  }, []);
+
+  async function persistMessages(nextMessages: Message[], id: string | null = conversationId): Promise<string | null> {
+    const response = await fetch("/api/tutor/conversations", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        id,
+        mode,
+        messages: nextMessages.map((message) => ({
+          role: message.role,
+          content: message.content,
+          attachments: message.attachments?.map(({ name, mimeType }) => ({ name, mimeType })),
+        })),
+      }),
+    });
+    const result = await response.json().catch(() => ({}));
+    if (!response.ok || !result.id) {
+      setError(result.error || "Conversazione non salvata. Verifica di aver effettuato l'accesso.");
+      return null;
+    }
+    setConversationId(result.id);
+    const historyResponse = await fetch("/api/tutor/conversations", { cache: "no-store" });
+    if (historyResponse.ok) {
+      const historyData = await historyResponse.json();
+      setHistory((historyData.conversations ?? []) as ConversationSummary[]);
+    }
+    return result.id as string;
+  }
+
+  async function openConversation(id: string) {
+    try {
+      const response = await fetch("/api/tutor/conversations?id=" + encodeURIComponent(id), { cache: "no-store" });
+      const result = await response.json();
+      if (!response.ok || !result.conversation) throw new Error(result.error || "Conversazione non disponibile.");
+      setConversationId(result.conversation.id);
+      setMode(result.conversation.mode ?? "learn");
+      setMessages(result.conversation.messages as Message[]);
+      setShowHistory(false);
+      setError("");
+    } catch (caught) {
+      setError(caught instanceof Error ? caught.message : "Impossibile aprire la conversazione.");
+    }
+  }
 
   async function handleFiles(event: ChangeEvent<HTMLInputElement>) {
     const selected = Array.from(event.target.files || []);
@@ -149,7 +222,7 @@ export default function TutorWorkspace({ onClose }: { onClose: () => void }) {
   function removeAttachment(index: number) {
     const removed = attachments[index];
     if (!removed) return;
-    const bytes = Math.floor(removed.data.length * 3 / 4);
+    const bytes = Math.floor((removed.data?.length ?? 0) * 3 / 4);
     setAttachments((current) => current.filter((_, i) => i !== index));
     setAttachmentBytes((current) => Math.max(0, current - bytes));
   }
@@ -160,17 +233,23 @@ export default function TutorWorkspace({ onClose }: { onClose: () => void }) {
     const userMessage: Message = { role: "user", content: clean || "Analizza gli allegati e aiutami a comprenderli.", ...(attachments.length ? { attachments } : {}) };
     const next = [...messages, userMessage];
     setMessages(next); setDraft(""); setAttachments([]); setAttachmentBytes(0); setError(""); setLoading(true);
+    let savedId = conversationId;
     try {
+      try { savedId = await persistMessages(next, savedId) ?? savedId; } catch { setError("Cronologia non sincronizzata; la risposta continuerà comunque."); }
       const response = await fetch("/api/tutor", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ messages: next.slice(-16), mode }) });
       const data = await response.json().catch(() => ({}));
       if (!response.ok) throw new Error(data.error || "Non riesco a contattare il Tutor. Riprova tra poco.");
-      setMessages((current) => [...current, { role: "assistant", content: data.reply }]);
+      const completedMessages = [...next, { role: "assistant" as const, content: data.reply }];
+      setMessages(completedMessages);
+      if (savedId) { try { await persistMessages(completedMessages, savedId); } catch { setError("Risposta ricevuta, ma non è stato possibile aggiornare la cronologia."); } }
     } catch (e) { setError(e instanceof Error ? e.message : "Si è verificato un errore."); }
     finally { setLoading(false); }
   }
 
   function submit(e: FormEvent<HTMLFormElement>) { e.preventDefault(); void sendMessage(draft); }
   function reset() {
+    setConversationId(null);
+    setShowHistory(false);
     setMessages([{ role: "assistant", content: "Nuova sessione avviata. ATENA è pronta: su cosa lavoriamo? Scrivi la tua richiesta o allega del materiale." }]);
     setAttachments([]); setAttachmentBytes(0); setError("");
   }
@@ -190,6 +269,7 @@ export default function TutorWorkspace({ onClose }: { onClose: () => void }) {
         <header className="tutor-header">
           <div className="tutor-brand-icon"><BrainCircuit size={21} /></div>
           <div className="tutor-heading"><strong>ATENA</strong><span><i /> Assistente intelligente · TolcLab</span></div>
+          <button className="tutor-new-session" onClick={() => setShowHistory((value) => !value)}><BookOpen size={15} /><span>Cronologia</span></button>
           <button className="tutor-new-session" onClick={reset}><Plus size={15} /><span>Nuova sessione</span></button>
           <button className="icon-button" aria-label="Chiudi Tutor" onClick={onClose}><X size={18} /></button>
         </header>
@@ -199,7 +279,8 @@ export default function TutorWorkspace({ onClose }: { onClose: () => void }) {
           {tutorModes.map((item) => <button key={item.id} type="button" className={mode === item.id ? "active" : ""} onClick={() => setMode(item.id)} disabled={loading}>{item.label}</button>)}
         </div>
         <div className="tutor-chat" aria-live="polite">
-          {messages.length === 1 && (
+          {showHistory && <div className="tutor-history-panel"><div className="tutor-history-heading"><strong>Conversazioni salvate</strong><button type="button" onClick={() => setShowHistory(false)}>Chiudi</button></div>{history.length ? history.map((item) => <button type="button" className="tutor-history-item" key={item.id} onClick={() => void openConversation(item.id)}><span>{item.title}</span><small>{new Date(item.updated_at).toLocaleString("it-IT", { dateStyle: "short", timeStyle: "short" })}</small></button>) : <p>Nessuna conversazione salvata. Le nuove chat appariranno qui.</p>}</div>}
+          {messages.length === 1 && !showHistory && (
             <div className="tutor-welcome">
               <div className="tutor-welcome-icon"><BrainCircuit size={22} /></div>
               <span className="tutor-eyebrow">ATENA · INTELLIGENZA PER L’APPRENDIMENTO</span>
@@ -213,7 +294,7 @@ export default function TutorWorkspace({ onClose }: { onClose: () => void }) {
               {message.role === "assistant" && <span className="tutor-message-icon"><Sparkles size={14} /></span>}
               <div className="tutor-message-body">
                 {message.role === "assistant" ? <FormattedAnswer content={message.content} /> : <p>{message.content}</p>}
-                {message.attachments?.length ? <div className="tutor-message-files">{message.attachments.map((file, i) => file.mimeType.startsWith("image/") ? <div className="tutor-sent-image" key={i}><img src={`data:${file.mimeType};base64,${file.data}`} alt={file.name} /><span>{file.name}</span></div> : <span className="tutor-file-chip" key={i}><FileText size={13} />{file.name}</span>)}</div> : null}
+                {message.attachments?.length ? <div className="tutor-message-files">{message.attachments.map((file, i) => file.mimeType.startsWith("image/") && file.data ? <div className="tutor-sent-image" key={i}><img src={`data:${file.mimeType};base64,${file.data}`} alt={file.name} /><span>{file.name}</span></div> : <span className="tutor-file-chip" key={i}><FileText size={13} />{file.name}</span>)}</div> : null}
                 {message.role === "assistant" && <button className="tutor-copy" onClick={() => void copyMessage(message.content, index)} aria-label="Copia risposta">{copiedIndex === index ? <Check size={13} /> : <Copy size={13} />}{copiedIndex === index ? "Copiato" : "Copia"}</button>}
               </div>
             </article>
