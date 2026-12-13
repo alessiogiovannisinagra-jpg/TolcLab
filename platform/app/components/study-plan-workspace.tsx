@@ -112,6 +112,11 @@ export default function StudyPlanWorkspace() {
   }, [plan, subjectQuery, semesterFilter]);
 
   const semesterOptions = useMemo(() => [...new Set((plan?.subjects ?? []).map((subject) => subject.semester?.trim() || "Semestre non specificato"))].sort((a, b) => a.localeCompare(b, "it", { numeric: true })), [plan]);
+  const visibleSubjectNames = subjectGroups.flatMap(([, subjects]) => subjects.map((subject) => subject.name));
+  const allVisibleSelected = visibleSubjectNames.length > 0 && visibleSubjectNames.every((name) => selected.includes(name));
+  const toggleVisibleSubjects = () => setSelected((current) => allVisibleSelected
+    ? current.filter((name) => !visibleSubjectNames.includes(name))
+    : [...new Set([...current, ...visibleSubjectNames])]);
 
   const findPlan = async () => {
     setError("");
@@ -276,7 +281,11 @@ export default function StudyPlanWorkspace() {
               {semesterOptions.map((item) => <option key={item} value={item}>{item}</option>)}
             </select>
           </div>
-          {subjectGroups.length ? subjectGroups.map(([semester, subjects]) => (
+          <div className="study-plan-subject-actions">
+            <span>{visibleSubjectNames.length} materie visualizzate</span>
+            <button type="button" onClick={toggleVisibleSubjects}>{allVisibleSelected ? "Deseleziona visibili" : "Seleziona visibili"}</button>
+          </div>
+          {subjectGroups.length ? <div className="study-plan-subject-groups">{subjectGroups.map(([semester, subjects]) => (
             <section className="study-plan-semester-group" key={semester}>
               <div className="study-plan-semester-heading"><strong>{semester}</strong><span>{subjects.length} {subjects.length === 1 ? "materia" : "materie"}</span></div>
               <div className="study-plan-subject-list">
@@ -290,7 +299,7 @@ export default function StudyPlanWorkspace() {
                 ))}
               </div>
             </section>
-          )) : <p className="study-plan-no-subjects">Nessuna materia corrisponde ai filtri selezionati.</p>}
+          ))}</div> : <p className="study-plan-no-subjects">Nessuna materia corrisponde ai filtri selezionati.</p>}
           <div className="study-plan-add-subject">
             <input value={customSubject} onChange={(event) => setCustomSubject(event.target.value)} onKeyDown={(event) => { if (event.key === "Enter") addCustomSubject(); }} placeholder="Aggiungi una materia manualmente..." />
             <button type="button" onClick={addCustomSubject} disabled={!customSubject.trim()}><Plus size={15} /> Aggiungi</button>
