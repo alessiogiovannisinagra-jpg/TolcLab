@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { memo, useEffect, useRef, useState } from "react";
 import katex from "katex";
 import "katex/dist/katex.min.css";
 import type { ChangeEvent, FormEvent, ReactNode } from "react";
@@ -37,7 +37,7 @@ function inlineFormat(text: string): ReactNode[] {
   });
 }
 
-function FormattedAnswer({ content }: { content: string }) {
+const FormattedAnswer = memo(function FormattedAnswer({ content }: { content: string }) {
   const lines = content.split("\n");
   const blocks: ReactNode[] = [];
   let list: { ordered: boolean; items: string[] } | null = null;
@@ -101,7 +101,7 @@ function FormattedAnswer({ content }: { content: string }) {
   if (displayMath !== null) pushMath((displayMath as string[]).join("\n"), "unfinished-math");
   if (code !== null) blocks.push(<pre className="tutor-code-block" key="unfinished-code"><code>{(code as string[]).join("\n")}</code></pre>);
   return <div className="tutor-formatted">{blocks}</div>;
-}
+});
 
 export default function TutorWorkspace({ onClose }: { onClose: () => void }) {
   const [messages, setMessages] = useState<Message[]>([
