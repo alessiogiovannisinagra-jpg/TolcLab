@@ -285,7 +285,7 @@ export default function TutorWorkspace({ onClose }: { onClose: () => void }) {
           <div className="tutor-heading"><strong>ATENA</strong><span><i /> Assistente intelligente · TolcLab</span></div>
           <button className="tutor-new-session" onClick={reset}><Plus size={15} /><span>Nuova chat</span></button>
           <button className="icon-button" aria-label="Chiudi Tutor" onClick={onClose}><X size={18} /></button>
-        </header>>
+        </header>
 
         <div className="tutor-mode-bar" aria-label="Modalità di ATENA">
           <span>Modalità</span>
