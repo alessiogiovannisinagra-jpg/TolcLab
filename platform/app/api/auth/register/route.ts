@@ -52,7 +52,7 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    let response = NextResponse.json({ success: true });
+    const response = NextResponse.json({ success: true });
     const supabase = createServerClient(supabaseUrl, anonKey, {
       cookies: {
         getAll() {
