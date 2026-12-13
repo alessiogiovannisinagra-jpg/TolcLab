@@ -104,7 +104,7 @@ const FormattedAnswer = memo(function FormattedAnswer({ content }: { content: st
   return <div className="tutor-formatted">{blocks}</div>;
 });
 
-export default function TutorWorkspace({ onClose }: { onClose: () => void }) {
+export default function TutorWorkspace({ onClose, fullPage = false }: { onClose: () => void; fullPage?: boolean }) {
   const [messages, setMessages] = useState<Message[]>([
     { role: "assistant", content: "Ciao! Sono ATENA, l’assistente intelligente di TolcLab. Ti aiuto a comprendere, studiare e approfondire qualsiasi argomento. Possiamo partire da una domanda, un esercizio o un documento: dimmi di cosa hai bisogno." }
   ]);
@@ -264,7 +264,7 @@ export default function TutorWorkspace({ onClose }: { onClose: () => void }) {
   ];
 
   return (
-    <aside className="tutor-overlay" aria-label="ATENA, assistente didattico di TolcLab">
+    <aside className={`tutor-overlay ${fullPage ? "tutor-page" : ""}`} aria-label="ATENA, assistente didattico di TolcLab">
       <section className="tutor-window">
         <aside className={`tutor-sidebar ${showSidebar ? "open" : "collapsed"}`} aria-label="Cronologia conversazioni">
           <div className="tutor-sidebar-top">
