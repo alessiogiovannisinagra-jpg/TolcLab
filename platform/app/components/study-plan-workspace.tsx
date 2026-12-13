@@ -143,13 +143,13 @@ export default function StudyPlanWorkspace() {
         <div>
           <span className="library-empty-label">IL TUO PERCORSO, ORGANIZZATO</span>
           <h2>Parti dal tuo piano di studi.</h2>
-          <p>Indica l'ateneo e il corso: TolcLab cercherà le informazioni pubblicate online e ti mostrerà le materie da verificare prima dell'importazione.</p>
+          <p>Indica l&apos;ateneo e il corso: TolcLab cercherà le informazioni pubblicate online e ti mostrerà le materie da verificare prima dell&apos;importazione.</p>
         </div>
       </section>
 
       <section className="study-plan-form panel">
         <div className="study-plan-section-heading">
-          <div><h3>Trova il tuo piano di studi</h3><p>Usa il nome ufficiale dell'istituzione e del corso.</p></div>
+          <div><h3>Trova il tuo piano di studi</h3><p>Usa il nome ufficiale dell&apos;istituzione e del corso.</p></div>
           <span className="study-plan-step">01 · RICERCA</span>
         </div>
         <div className="study-plan-fields">
@@ -214,7 +214,7 @@ export default function StudyPlanWorkspace() {
       {plan && (
         <div className="study-plan-foot-actions">
           <button type="button" className="study-plan-danger-button" onClick={clearPlan}><Trash2 size={14} /> Rimuovi percorso salvato</button>
-          <span>Il salvataggio attuale resta su questo dispositivo; la sincronizzazione account verrà collegata con l'autenticazione.</span>
+          <span>Il salvataggio attuale resta su questo dispositivo; la sincronizzazione account verrà collegata con l&apos;autenticazione.</span>
         </div>
       )}
     </div>
