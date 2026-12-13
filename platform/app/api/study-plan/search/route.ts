@@ -45,7 +45,7 @@ export async function POST(request: Request) {
       body: JSON.stringify({
         contents: [{ role: "user", parts: [{ text: prompt }] }],
         tools: [{ googleSearch: {} }],
-        generationConfig: { temperature: 0.1, maxOutputTokens: 3500, responseMimeType: "application/json" },
+        generationConfig: { temperature: 0.1, maxOutputTokens: 3500 },
       }),
       signal: AbortSignal.timeout(60000),
     });
@@ -68,7 +68,7 @@ export async function POST(request: Request) {
     }
 
     const subjects = Array.isArray(parsed.subjects)
-      ? parsed.subjects.filter((item) => typeof item.name === "string" && item.name.trim())
+      ? parsed.subjects.filter((item) => !!item && typeof item === "object" && typeof item.name === "string" && item.name.trim())
         .slice(0, 100).map((item) => ({
           name: item.name!.trim().slice(0, 140),
           semester: typeof item.semester === "string" ? item.semester.slice(0, 60) : null,
