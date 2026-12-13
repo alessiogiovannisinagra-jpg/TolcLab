@@ -3,14 +3,14 @@
 import { useMemo, useState } from "react";
 import {
   BookOpen, Bookmark, BrainCircuit, FileText, FolderOpen, Search,
-  Sparkles, Upload, SlidersHorizontal, ArrowRight, LibraryBig
+  Sparkles, Upload, SlidersHorizontal, ArrowRight, Library
 } from "lucide-react";
 
 type LibraryTab = "catalogo" | "raccolta" | "ai";
 type ResourceType = "Tutte" | "Lezioni" | "Dispense" | "Esercizi" | "Video";
 
 const tabs: { id: LibraryTab; label: string; icon: typeof BookOpen }[] = [
-  { id: "catalogo", label: "Catalogo", icon: LibraryBig },
+  { id: "catalogo", label: "Catalogo", icon: Library },
   { id: "raccolta", label: "La mia raccolta", icon: Bookmark },
   { id: "ai", label: "Esplora con AI", icon: BrainCircuit },
 ];
@@ -67,7 +67,7 @@ export default function LibraryWorkspace() {
               <h2>Conoscenza, senza dispersione.</h2>
               <p>La Biblioteca riunirà lezioni, dispense, appunti, esercizi e contenuti multimediali in un catalogo organizzato per percorsi, materie e argomenti.</p>
             </div>
-            <div className="library-welcome-art"><LibraryBig size={42} /></div>
+            <div className="library-welcome-art"><Library size={42} /></div>
           </section>
 
           <div className="library-toolbar">
