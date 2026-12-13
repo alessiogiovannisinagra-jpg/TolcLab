@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import LibraryWorkspace from "./components/library-workspace";
 import PracticeWorkspace from "./components/practice-workspace";
+import TutorWorkspace from "./components/tutor-workspace";
 import {
   Activity, ArrowRight, Bell, BookMarked, BookOpen, BrainCircuit, CalendarDays,
   CheckCircle2, Clock3, FileText, GraduationCap, LayoutDashboard, Library,
@@ -149,7 +150,6 @@ export default function DashboardPage() {
             <button className="icon-button" aria-label={darkMode ? "Attiva tema chiaro" : "Attiva tema scuro"} onClick={() => setDarkMode(!darkMode)}>{darkMode ? <Sun /> : <Moon />}</button>
             <button className="icon-button" aria-label="Notifiche"><Bell /></button>
             <div className="avatar" title="TolcLab">TL</div>
-            <div className="avatar" title="Profilo">TL</div>
           </div>
         </header>
 
@@ -216,12 +216,8 @@ export default function DashboardPage() {
         </div>
       </section>
 
-      {assistantOpen && <aside className="ai-panel" aria-label="AI Tutor">
-        <div className="ai-panel-head"><div className="ai-title"><div className="metric-icon"><BrainCircuit /></div><strong>AI Tutor</strong></div><button className="icon-button" aria-label="Chiudi AI Tutor" onClick={() => setAssistantOpen(false)}><X /></button></div>
-        <p>Il tuo assistente per comprendere concetti, organizzare lo studio e lavorare sulle risorse.</p>
-        <input className="ai-input" placeholder="L'assistente non è ancora attivo" disabled />
-        <p className="ai-disclaimer">Anteprima interfaccia: l&apos;assistente AI non è ancora collegato a un modello. L&apos;integrazione verrà sviluppata in una fase successiva.</p>
-      </aside>}
+      {assistantOpen && <TutorWorkspace onClose={() => setAssistantOpen(false)} />}
+
     </main>
   );
 }
