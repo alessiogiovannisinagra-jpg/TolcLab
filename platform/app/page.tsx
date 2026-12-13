@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import LibraryWorkspace from "./components/library-workspace";
 import PracticeWorkspace from "./components/practice-workspace";
 import { createClient as createSupabaseClient } from "@/lib/supabase/client";
@@ -84,6 +84,17 @@ export default function DashboardPage() {
   const [search, setSearch] = useState("");
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
   const [darkMode, setDarkMode] = useState(false);
+  const [learningGoal, setLearningGoal] = useState<string | null>(null);
+  const [learningSubjects, setLearningSubjects] = useState<string[]>([]);
+
+  useEffect(() => {
+    fetch("/api/onboarding").then(async (response) => response.ok ? response.json() : null)
+      .then((result) => {
+        if (!result?.profile) return;
+        setLearningGoal(result.profile.primary_goal ?? null);
+        setLearningSubjects((result.subjects ?? []).map((item: { subject_name: string }) => item.subject_name));
+      }).catch(() => undefined);
+  }, []);
 
   const signOut = async () => {\n    const supabase = createSupabaseClient();\n    await supabase.auth.signOut();\n    window.location.href = "/login";\n  };\n\n  const changeSection = (section: string) => {
     setActive(section);
@@ -146,7 +157,7 @@ export default function DashboardPage() {
           ) : active === "Overview" ? (
             <>
               <div className="page-heading">
-                <div><div className="eyebrow">IL TUO LEARNING SPACE</div><h1>Bentornato su TolcLab</h1><p>Il tuo spazio per imparare, organizzare e migliorare.</p></div>
+                <div><div className="eyebrow">IL TUO LEARNING SPACE</div><h1>Bentornato su TolcLab</h1><p>{learningGoal ? `Il tuo obiettivo: ${{admission:"preparare un test di ammissione",university:"preparare esami universitari",school:"studiare materie scolastiche",skills:"imparare nuove competenze",personal:"approfondire i tuoi interessi",organize:"organizzare il tuo studio"}[learningGoal] ?? "continuare il tuo percorso"}.` : "Il tuo spazio per imparare, organizzare e migliorare."}</p>{learningSubjects.length > 0 && <div className="dashboard-subject-tags">{learningSubjects.slice(0,5).map((subject) => <span key={subject}>{subject}</span>)}{learningSubjects.length > 5 && <span>+{learningSubjects.length - 5}</span>}</div>}</div>
                 <div className="date-chip"><CalendarDays size={13} style={{ display: "inline", marginRight: 7, verticalAlign: "middle" }} />Il tuo percorso</div>
               </div>
               <section className="hero">
