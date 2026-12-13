@@ -31,7 +31,7 @@ begin
   for v_subject in select value from jsonb_array_elements(p_subjects) loop
     if coalesce(v_subject->>'subject_slug','')='' or coalesce(v_subject->>'subject_name','')='' then raise exception 'Invalid subject'; end if;
     insert into public.learning_profile_subjects (user_id,subject_slug,subject_name,subject_category,semester,cfu,subject_code,status)
-    values (v_user_id,left(v_subject->>'subject_slug',100),left(v_subject->>'subject_name',160),'Piano di studi',nullif(left(v_subject->>'semester',40),''),case when (v_subject->>'cfu') ~ '^[0-9]+(\.[0-9]+)?$' then (v_subject->>'cfu')::numeric else null end,nullif(left(v_subject->>'subject_code',60),''),'da_iniziare');
+    values (v_user_id,left(v_subject->>'subject_slug',100),left(v_subject->>'subject_name',160),'Piano di studi',nullif(left(v_subject->>'semester',40),''),case when (v_subject->>'cfu') ~ '^[0-9]+(\.[0-9]+)?$' then (v_subject->>'cfu')::numeric else null end,nullif(left(v_subject->>'subject_code',60),''),case when v_subject->>'status' in ('in_preparazione','completata') then v_subject->>'status' else 'da_iniziare' end);
   end loop;
 end; $$;
 grant execute on function public.save_course_learning_plan(text,text,text,text,boolean,jsonb,jsonb) to authenticated;
