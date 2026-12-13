@@ -1,11 +1,5 @@
 import { NextResponse } from "next/server";
-
-function config() {
-  const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
-  const key = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
-  if (!url || !key) throw new Error("Supabase non configurato.");
-  return { url, key };
-}
+import { createClient } from "@/lib/supabase/server";
 
 export async function POST(request: Request) {
   try {
@@ -16,26 +10,19 @@ export async function POST(request: Request) {
       return NextResponse.json({ valid: false }, { status: 400 });
     }
 
-    const { url, key } = config();
-    const query = new URLSearchParams({
-      email: `eq.${email}`,
-      select: "id,email,password_hash",
-      limit: "1",
+    const supabase = await createClient();
+    const { data, error } = await supabase.rpc("verify_legacy_account", {
+      p_email: email,
+      p_password: password,
     });
-    const response = await fetch(`${url}/rest/v1/utenti?${query.toString()}`, {
-      headers: { apikey: key, Authorization: `Bearer ${key}` },
-      cache: "no-store",
-    });
-    if (!response.ok) return NextResponse.json({ valid: false }, { status: 200 });
 
-    const rows = await response.json() as { id: number; email: string; password_hash: string }[];
-    const match = rows.find((row) =>
-      row.email?.toLowerCase() === email && row.password_hash === password
-    );
+    if (error) {
+      console.error("Legacy account verification unavailable:", error.message);
+      return NextResponse.json({ valid: false, setupRequired: true }, { status: 503 });
+    }
 
-    // Never return the legacy record, its ID, or its stored credential.
-    return NextResponse.json({ valid: Boolean(match) });
+    return NextResponse.json({ valid: data === true });
   } catch {
-    return NextResponse.json({ valid: false }, { status: 200 });
+    return NextResponse.json({ valid: false }, { status: 400 });
   }
 }
