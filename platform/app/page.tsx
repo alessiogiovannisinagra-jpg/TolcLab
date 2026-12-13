@@ -133,7 +133,7 @@ export default function DashboardPage() {
         <div className="nav-label" style={{ marginTop: 27 }}>PERSONALE</div>
         <nav className="nav-list">
           <button className={`nav-item ${active === "Impostazioni" ? "active" : ""}`} onClick={() => changeSection("Impostazioni")}><Settings2 />Impostazioni</button>
-          <button className="nav-item" onClick={() => setAssistantOpen(true)}><BrainCircuit />AI Tutor</button>
+          <button className="nav-item" onClick={() => setAssistantOpen(true)}><BrainCircuit />ATENA</button>
         </nav>
         <div className="sidebar-bottom">
           <div className="plan-card">
@@ -149,7 +149,7 @@ export default function DashboardPage() {
           <button className="icon-button mobile-menu" aria-label="Apri navigazione" onClick={() => setMobileNavOpen(!mobileNavOpen)}><Menu /></button>
           <div className="search-box"><Search /><input aria-label="Cerca" placeholder="Cerca risorse, argomenti, attività..." value={search} onChange={(e) => setSearch(e.target.value)} /></div>
           <div className="top-actions">
-            <button className="icon-button" aria-label="Apri AI Tutor" onClick={() => setAssistantOpen(true)}><BrainCircuit /></button>
+            <button className="icon-button" aria-label="Apri ATENA" onClick={() => setAssistantOpen(true)}><BrainCircuit /></button>
             <button className="icon-button" aria-label={darkMode ? "Attiva tema chiaro" : "Attiva tema scuro"} onClick={() => setDarkMode(!darkMode)}>{darkMode ? <Sun /> : <Moon />}</button>
             <button className="icon-button" aria-label="Notifiche"><Bell /></button>
             <div className="avatar" title="TolcLab">TL</div>
@@ -176,10 +176,10 @@ export default function DashboardPage() {
               </div>
               <section className="hero">
                 <div className="hero-copy">
-                  <div className="hero-kicker">Il tuo AI learning companion</div>
+                  <div className="hero-kicker">Il tuo assistente intelligente · ATENA</div>
                   <h2>Studiare meglio inizia da qui.</h2>
                   <p>Un unico spazio per comprendere gli argomenti, organizzare le risorse e trasformare lo studio in un percorso concreto.</p>
-                  <button className="hero-button" onClick={() => setAssistantOpen(true)}><Sparkles size={14} /> Apri AI Tutor <ArrowRight size={13} /></button>
+                  <button className="hero-button" onClick={() => setAssistantOpen(true)}><Sparkles size={14} /> Apri ATENA <ArrowRight size={13} /></button>
                 </div>
                 <div className="hero-orb"><BrainCircuit /></div>
               </section>
