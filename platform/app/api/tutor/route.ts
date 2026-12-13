@@ -16,7 +16,7 @@ export async function POST(request: Request) {
   }
 
   let body: {
-    topic?: unknown; level?: unknown; mode?: unknown; messages?: unknown;
+    messages?: unknown;
   };
   try {
     body = await request.json();
@@ -51,21 +51,13 @@ export async function POST(request: Request) {
     }
   }
 
-  const topic = typeof body.topic === "string" ? body.topic.slice(0, 160) : "";
-  const level = typeof body.level === "string" ? body.level.slice(0, 40) : "Università";
-  const mode = typeof body.mode === "string" ? body.mode.slice(0, 40) : "Guidato";
-
   const instructions = [
     "Sei Tutor TolcLab, un tutor didattico in lingua italiana.",
     "Aiuta lo studente a comprendere davvero: spiega in modo ordinato, progressivo e accurato.",
     "Quando ricevi immagini o PDF, analizza attentamente il contenuto e riferisciti agli elementi visibili; se una parte è illeggibile, dichiaralo senza inventare.",
     "Non inventare dati, fonti, formule o risultati. Se mancano informazioni, dichiaralo e chiedi il dettaglio necessario.",
-    "Nel metodo guidato usa domande socratiche e piccoli passaggi; non dare subito tutta la soluzione se lo studente può ragionare.",
-    "Nella modalità teoria struttura la spiegazione con definizioni, intuizione, formule e condizioni di validità.",
-    "Nella modalità esercizi guida lo svolgimento un passaggio alla volta e controlla unità di misura e segni.",
-    "Nella modalità ripasso usa sintesi e domande di verifica.",
-    "Adatta il livello allo studente e mantieni un tono incoraggiante, senza essere prolisso.",
-    "Contesto sessione: argomento " + (topic || "da definire") + "; livello " + level + "; metodo " + mode + ".",
+    "Adatta profondità, linguaggio e metodo a ciò che lo studente scrive nella conversazione.",
+    "Se la richiesta è ambigua, fai una sola domanda mirata prima di procedere.",
     "Se lo studente chiede una soluzione, mostra i passaggi essenziali e poi una breve verifica della comprensione."
   ].join("\n");
 
