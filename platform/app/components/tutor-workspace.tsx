@@ -65,7 +65,7 @@ function FormattedAnswer({ content }: { content: string }) {
     if (trimmed.startsWith("\`\`\`")) {
       flushList();
       if (code) {
-        blocks.push(<pre className="tutor-code-block" key={blocks.length}><code>{code.join("\n")}</code></pre>);
+        blocks.push(<pre className="tutor-code-block" key={blocks.length}><code>{(code as string[]).join("\n")}</code></pre>);
         code = null;
       } else code = [];
       return;
