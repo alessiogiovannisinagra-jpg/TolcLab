@@ -31,6 +31,7 @@ export default function StudyPlanWorkspace() {
   const [selected, setSelected] = useState<string[]>([]);
   const [statuses, setStatuses] = useState<Record<string, string>>({});
   const [cloudReady, setCloudReady] = useState(false);
+  const [needsAccount, setNeedsAccount] = useState(false);
   const [customSubject, setCustomSubject] = useState("");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
@@ -55,13 +56,8 @@ export default function StudyPlanWorkspace() {
       } catch { window.localStorage.removeItem(STORAGE_KEY); }
       try {
         const supabase = createClient();
-        let { data: { session } } = await supabase.auth.getSession();
-        if (!session) {
-          const { data, error } = await supabase.auth.signInAnonymously();
-          if (error) throw error;
-          session = data.session;
-        }
-        if (!session || !active) return;
+        const { data: { user }, error: authError } = await supabase.auth.getUser();
+        if (authError || !user || !active) return;
         const response = await fetch("/api/study-plan/profile", { cache: "no-store" });
         if (!response.ok) return;
         const result = await response.json();
@@ -159,13 +155,13 @@ export default function StudyPlanWorkspace() {
     window.localStorage.setItem(STORAGE_KEY, JSON.stringify(saved));
     try {
       const supabase = createClient();
-      let { data: { session } } = await supabase.auth.getSession();
-      if (!session) {
-        const { data, error: authError } = await supabase.auth.signInAnonymously();
-        if (authError) throw authError;
-        session = data.session;
+      const { data: { user }, error: authError } = await supabase.auth.getUser();
+      if (authError || !user) {
+        setCloudReady(false);
+        setNeedsAccount(true);
+        setNotice("Percorso salvato su questo dispositivo. Accedi o crea un account per sincronizzarlo e ritrovare i progressi su altri dispositivi.");
+        return;
       }
-      if (!session) throw new Error("Sessione didattica non creata.");
       const response = await fetch("/api/study-plan/profile", {
         method: "POST", headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ plan, subjects: chosen })
@@ -173,15 +169,12 @@ export default function StudyPlanWorkspace() {
       const result = await response.json().catch(() => ({}));
       if (!response.ok) throw new Error(result.error || "Salvataggio cloud non riuscito.");
       setCloudReady(true);
+      setNeedsAccount(false);
       setNotice("Profilo didattico salvato su TolcLab e sincronizzato con il cloud.");
       window.dispatchEvent(new CustomEvent("tolclab-study-plan-updated"));
     } catch (caught) {
-      const message = caught instanceof Error ? caught.message : "";
-      const authDisabled = /anonymous|anonymous sign|disabled|not enabled/i.test(message);
-      setNotice("Copia locale aggiornata su questo dispositivo.");
-      setError(authDisabled
-        ? "Per attivare il salvataggio cloud senza login, abilita Anonymous Sign-Ins in Supabase Authentication → Providers. Il percorso resta salvato localmente."
-        : "Il salvataggio cloud non è ancora disponibile. Il percorso è stato conservato localmente; verifica la migrazione Supabase e la sessione didattica.");
+      setNotice("La copia locale è aggiornata su questo dispositivo.");
+      setError(caught instanceof Error ? caught.message : "Il salvataggio cloud non è riuscito. Riprova.");
     } finally { setLoading(false); }
   };
 
@@ -240,6 +233,7 @@ export default function StudyPlanWorkspace() {
 
       {error && <div className="study-plan-alert error" role="alert">{error}</div>}
       {notice && <div className="study-plan-alert success"><CheckCircle2 size={16} />{notice}</div>}
+      {needsAccount && <div className="study-plan-alert"><a href="/login">Accedi o crea un account</a> per salvare il percorso nel tuo profilo.</div>}
 
       {plan && (
         <section className="study-plan-results panel">
