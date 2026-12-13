@@ -70,7 +70,6 @@ export async function POST(request: Request) {
 
     const data = await upstream.json().catch(() => ({}));
     if (!upstream.ok) {
-      const providerMessage = typeof data?.error?.message === "string" ? data.error.message : "";
       console.error("Tutor Gemini error:", upstream.status, data?.error?.status || "unknown");
       if (upstream.status === 401 || upstream.status === 403) {
         return NextResponse.json({ error: "La chiave Gemini non è valida o non è autorizzata." }, { status: 502 });
