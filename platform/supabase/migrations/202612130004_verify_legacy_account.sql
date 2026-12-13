@@ -64,3 +64,53 @@ $$;
 
 revoke all on function public.verify_legacy_account(text, text) from public;
 grant execute on function public.verify_legacy_account(text, text) to anon, authenticated;
+
+-- Complete the account link only for the currently authenticated email.
+create or replace function public.link_legacy_account(
+  p_email text,
+  p_password text
+)
+returns boolean
+language plpgsql
+security definer
+set search_path = public
+as $$
+declare
+  v_user_id uuid := auth.uid();
+  v_email text := lower(trim(coalesce(p_email, '')));
+  v_legacy_user_id bigint;
+begin
+  if v_user_id is null
+    or lower(coalesce(auth.jwt()->>'email', '')) <> v_email then
+    return false;
+  end if;
+
+  if not public.verify_legacy_account(v_email, p_password) then
+    return false;
+  end if;
+
+  select id into v_legacy_user_id
+  from public.utenti
+  where lower(email) = v_email
+    and password_hash = p_password
+  limit 1;
+
+  if v_legacy_user_id is null then
+    return false;
+  end if;
+
+  insert into public.legacy_account_links (auth_user_id, legacy_user_id, legacy_email)
+  values (v_user_id, v_legacy_user_id, v_email)
+  on conflict (auth_user_id) do update set
+    legacy_user_id = excluded.legacy_user_id,
+    legacy_email = excluded.legacy_email
+  where public.legacy_account_links.legacy_user_id = excluded.legacy_user_id;
+
+  return found;
+exception
+  when unique_violation then return false;
+end;
+$$;
+
+revoke all on function public.link_legacy_account(text, text) from public;
+grant execute on function public.link_legacy_account(text, text) to authenticated;
