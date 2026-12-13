@@ -11,6 +11,11 @@ export default function LoginPage() {
   const [setupError, setSetupError] = useState(false);
   const [callbackError, setCallbackError] = useState(false);
   const [mode, setMode] = useState<"login" | "signup">("login");
+  const [firstName, setFirstName] = useState("");
+  const [lastName, setLastName] = useState("");
+  const [institution, setInstitution] = useState("");
+  const [educationContext, setEducationContext] = useState<"high-school" | "university">("university");
+  const [course, setCourse] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [busy, setBusy] = useState(false);
@@ -43,7 +48,7 @@ export default function LoginPage() {
         const { data, error: signUpError } = await supabase.auth.signUp({
           email: normalizedEmail,
           password,
-          options: { emailRedirectTo: redirectTo },
+          options: { emailRedirectTo: redirectTo, data: { first_name: firstName.trim(), last_name: lastName.trim(), institution: institution.trim(), education_context: educationContext, course_name: course.trim() } },
         });
 
         if (signUpError) throw signUpError;
@@ -93,6 +98,15 @@ export default function LoginPage() {
         {message && <div className="auth-message success">{message}</div>}
         {error && <div className="auth-message error">{error}</div>}
         <form className="auth-form" onSubmit={handleSubmit}>
+          {mode === "signup" && <>
+            <div className="auth-name-fields">
+              <label>Nome<input type="text" autoComplete="given-name" required value={firstName} onChange={(event) => setFirstName(event.target.value)} placeholder="Il tuo nome" /></label>
+              <label>Cognome<input type="text" autoComplete="family-name" required value={lastName} onChange={(event) => setLastName(event.target.value)} placeholder="Il tuo cognome" /></label>
+            </div>
+            <label>Scuola o università<input type="text" autoComplete="organization" required value={institution} onChange={(event) => setInstitution(event.target.value)} placeholder="Nome della scuola o dell’università" /></label>
+            <label>Tipo di istituzione<select value={educationContext} onChange={(event) => setEducationContext(event.target.value as "high-school" | "university")}><option value="university">Università</option><option value="high-school">Scuola</option></select></label>
+            <label>Corso di studi <small className="auth-optional">Facoltativo</small><input type="text" value={course} onChange={(event) => setCourse(event.target.value)} placeholder="Es. Ingegneria, Liceo scientifico..." /></label>
+          </>}
           <label>Email <span><Mail size={15} /><input type="email" autoComplete="email" required value={email} onChange={(event) => setEmail(event.target.value)} placeholder="nome@email.com" /></span></label>
           <label>Password <span><LockKeyhole size={15} /><input type="password" autoComplete={mode === "login" ? "current-password" : "new-password"} minLength={8} required value={password} onChange={(event) => setPassword(event.target.value)} placeholder="Almeno 8 caratteri" /></span></label>
           <button className="auth-submit" type="submit" disabled={busy}>{busy ? <LoaderCircle className="auth-spinner" size={17} /> : null}{mode === "login" ? "Accedi" : "Crea account"}{!busy && <ArrowRight size={16} />}</button>
