@@ -1,14 +1,21 @@
 "use client";
 
-import { FormEvent, useState } from "react";
-import { useRouter, useSearchParams } from "next/navigation";
+import { FormEvent, useEffect, useState } from "react";
+import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/client";
 import { ArrowRight, GraduationCap, LoaderCircle, LockKeyhole, Mail } from "lucide-react";
 
 export default function LoginPage() {
   const router = useRouter();
-  const searchParams = useSearchParams();
+  const [setupError, setSetupError] = useState(false);
+  const [callbackError, setCallbackError] = useState(false);
+
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    setSetupError(params.get("setup") === "supabase");
+    setCallbackError(params.get("error") === "confirmation");
+  }, []);
   const [mode, setMode] = useState<"login" | "signup">("login");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -55,9 +62,6 @@ export default function LoginPage() {
       setBusy(false);
     }
   }
-
-  const setupError = searchParams.get("setup") === "supabase";
-  const callbackError = searchParams.get("error") === "confirmation";
 
   return (
     <main className="auth-shell">
