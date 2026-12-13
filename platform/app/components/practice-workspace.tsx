@@ -59,7 +59,7 @@ export default function PracticeWorkspace() {
           </div>
           <div className="practice-unavailable">
             <div className="practice-unavailable-icon"><Sparkles size={17} /></div>
-            <div><strong>La modalità è in preparazione</strong><p>Questa configurazione definisce il contesto dell'attività. Il motore degli esercizi e il collegamento alle risorse didattiche non sono ancora attivi.</p></div>
+            <div><strong>La modalità è in preparazione</strong><p>Questa configurazione definisce il contesto dell&apos;attività. Il motore degli esercizi e il collegamento alle risorse didattiche non sono ancora attivi.</p></div>
           </div>
           <button type="button" className="practice-primary-button" disabled><Sparkles size={15} /> Attività non ancora disponibile</button>
         </section>
