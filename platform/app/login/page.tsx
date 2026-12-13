@@ -30,38 +30,32 @@ export default function LoginPage() {
     setMessage("");
 
     try {
-      const supabase = createClient();
-
       if (mode === "signup") {
-        const { data, error: authError } = await supabase.auth.signUp({
-          email,
-          password,
-          options: {
-            emailRedirectTo: `${window.location.origin}/auth/callback?next=/onboarding`,
-          },
+        const response = await fetch("/api/auth/register", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ email, password }),
         });
-
-        if (authError) throw authError;
-
-        if (!data.session) {
-          setMessage("Account creato. Controlla la tua email per confermare la registrazione, poi accedi.");
-        } else {
-          router.push("/onboarding");
-          router.refresh();
-        }
-      } else {
-        const { error: authError } = await supabase.auth.signInWithPassword({ email, password });
-        if (authError) throw authError;
-
-        const response = await fetch("/api/onboarding");
-        if (response.ok) {
-          const result = await response.json();
-          router.push(result.profile?.onboarding_completed_at ? "/" : "/onboarding");
-        } else {
-          router.push("/onboarding");
-        }
+        const result = await response.json();
+        if (!response.ok) throw new Error(result.error || "Registrazione non riuscita. Riprova.");
+        setMessage("Account creato. Il tuo spazio TolcLab è pronto.");
+        router.push("/onboarding");
         router.refresh();
+        return;
       }
+
+      const supabase = createClient();
+      const { error: authError } = await supabase.auth.signInWithPassword({ email, password });
+      if (authError) throw authError;
+
+      const response = await fetch("/api/onboarding");
+      if (response.ok) {
+        const result = await response.json();
+        router.push(result.profile?.onboarding_completed_at ? "/" : "/onboarding");
+      } else {
+        router.push("/onboarding");
+      }
+      router.refresh();
     } catch (caught) {
       setError(caught instanceof Error ? caught.message : "Si è verificato un errore. Riprova.");
     } finally {
@@ -76,12 +70,10 @@ export default function LoginPage() {
         <div className="auth-kicker">IL TUO SPAZIO DI APPRENDIMENTO</div>
         <h1>{mode === "login" ? "Bentornato." : "Inizia da qui."}</h1>
         <p className="auth-description">{mode === "login" ? "Accedi per continuare il tuo percorso su TolcLab." : "Crea il tuo account e configura il tuo spazio di studio."}</p>
-
         {setupError && <div className="auth-message error">Configurazione Supabase mancante sul server.</div>}
         {callbackError && <div className="auth-message error">Il link di conferma non è valido o è scaduto. Richiedi una nuova registrazione.</div>}
         {message && <div className="auth-message success">{message}</div>}
         {error && <div className="auth-message error">{error}</div>}
-
         <form className="auth-form" onSubmit={handleSubmit}>
           <label>Email <span><Mail size={15} /><input type="email" autoComplete="email" required value={email} onChange={(event) => setEmail(event.target.value)} placeholder="nome@email.com" /></span></label>
           <label>Password <span><LockKeyhole size={15} /><input type="password" autoComplete={mode === "login" ? "current-password" : "new-password"} minLength={8} required value={password} onChange={(event) => setPassword(event.target.value)} placeholder="Almeno 8 caratteri" /></span></label>
