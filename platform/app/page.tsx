@@ -10,7 +10,7 @@ import TutorWorkspace from "./components/tutor-workspace";
 import {
   Activity, ArrowRight, Bell, BookMarked, BookOpen, BrainCircuit, CalendarDays,
   CheckCircle2, Clock3, FileText, GraduationCap, LayoutDashboard, Library,
-  Menu, Moon, Search, Settings2, Sparkles, Sun, Target, TrendingUp, X, Route
+  Menu, Moon, Search, Settings2, Sparkles, Sun, Target, TrendingUp, X, Route, UserRound
 } from "lucide-react";
 
 const navigation = [
@@ -168,9 +168,10 @@ export default function DashboardPage() {
             {accountEmail ? (
               <button
                 type="button"
-                className="account-button"
-                disabled={authBusy}
+                className="avatar"
+                aria-label="Esci dall'account"
                 title={accountEmail}
+                disabled={authBusy}
                 onClick={async () => {
                   setAuthBusy(true);
                   try {
@@ -181,12 +182,10 @@ export default function DashboardPage() {
                     setAuthBusy(false);
                   }
                 }}
-              >{authBusy ? "..." : "Esci"}</button>
+              ><UserRound size={19} /></button>
             ) : (
-              <Link className="account-button" href="/login">Accedi</Link>
-              <Link className="account-button" href="/login?mode=signup">Registrati</Link>
+              <Link className="avatar" href="/login" aria-label="Accedi o registrati" title="Accedi o registrati"><UserRound size={19} /></Link>
             )}
-            <div className="avatar" title={accountEmail || "TolcLab"}>TL</div>
           </div>
         </header>
 
