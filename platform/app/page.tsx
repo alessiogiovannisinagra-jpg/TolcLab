@@ -5,6 +5,7 @@ import Link from "next/link";
 import { createClient } from "@/lib/supabase/client";
 import LibraryWorkspace from "./components/library-workspace";
 import PracticeWorkspace from "./components/practice-workspace";
+import ProgressWorkspace from "./components/progress-workspace";
 import StudyPlanWorkspace from "./components/study-plan-workspace";
 import TutorWorkspace from "./components/tutor-workspace";
 import {
@@ -227,6 +228,8 @@ export default function DashboardPage() {
             </>
           ) : active === "Esercitati" ? (
             <PracticeWorkspace />
+          ) : active === "Progressi" ? (
+            <ProgressWorkspace />
           ) : section ? (
             <>
               <div className="page-heading"><div><div className="eyebrow">{section.eyebrow}</div><h1>{section.title}</h1><p>{section.description}</p></div><div className="date-chip">TolcLab Workspace</div></div>
