@@ -318,7 +318,7 @@ export default function TutorWorkspace({ onClose, fullPage = false }: { onClose:
 
         <form className="tutor-composer" onSubmit={submit}>
           {attachments.length > 0 && <div className="tutor-pending-files">{attachments.map((file, index) => <div className="tutor-pending-file" key={index}>{file.mimeType.startsWith("image/") ? <img src={`data:${file.mimeType};base64,${file.data}`} alt="" /> : <FileText size={18} />}<span title={file.name}>{file.name}</span><button type="button" aria-label={`Rimuovi ${file.name}`} onClick={() => removeAttachment(index)}><X size={13} /></button></div>)}</div>}
-          <textarea value={draft} onChange={(e) => setDraft(e.target.value)} placeholder="Scrivi qui la tua domanda…" rows={2} disabled={loading} onKeyDown={(e) => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); void sendMessage(draft); } }} />
+          <textarea value={draft} onChange={(e) => setDraft(e.target.value)} placeholder="Scrivi qui la tua domanda…" rows={1} disabled={loading} onKeyDown={(e) => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); void sendMessage(draft); } }} />
           <div className="tutor-composer-actions">
             <input ref={fileInput} type="file" accept="image/jpeg,image/png,image/webp,image/gif,application/pdf" multiple hidden onChange={handleFiles} />
             <button type="button" className="tutor-attach-button" aria-label="Allega file o foto" title="Allega file o foto" disabled={loading || attachments.length >= MAX_FILES} onClick={() => fileInput.current?.click()}><Paperclip size={17} /><span>Allega file</span></button>
