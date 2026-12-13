@@ -3,10 +3,11 @@
 import { useState } from "react";
 import LibraryWorkspace from "./components/library-workspace";
 import PracticeWorkspace from "./components/practice-workspace";
+import { createClient as createSupabaseClient } from "@/lib/supabase/client";
 import {
   Activity, ArrowRight, Bell, BookMarked, BookOpen, BrainCircuit, CalendarDays,
   CheckCircle2, Clock3, FileText, GraduationCap, LayoutDashboard, Library,
-  Menu, Moon, Search, Settings2, Sparkles, Sun, Target, TrendingUp, X
+  LogOut, Menu, Moon, Search, Settings2, Sparkles, Sun, Target, TrendingUp, X
 } from "lucide-react";
 
 const navigation = [
@@ -84,7 +85,7 @@ export default function DashboardPage() {
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
   const [darkMode, setDarkMode] = useState(false);
 
-  const changeSection = (section: string) => {
+  const signOut = async () => {\n    const supabase = createSupabaseClient();\n    await supabase.auth.signOut();\n    window.location.href = "/login";\n  };\n\n  const changeSection = (section: string) => {
     setActive(section);
     setMobileNavOpen(false);
   };
@@ -127,7 +128,7 @@ export default function DashboardPage() {
           <div className="top-actions">
             <button className="icon-button" aria-label="Apri AI Tutor" onClick={() => setAssistantOpen(true)}><BrainCircuit /></button>
             <button className="icon-button" aria-label={darkMode ? "Attiva tema chiaro" : "Attiva tema scuro"} onClick={() => setDarkMode(!darkMode)}>{darkMode ? <Sun /> : <Moon />}</button>
-            <button className="icon-button" aria-label="Notifiche"><Bell /></button>
+            <button className="icon-button" aria-label="Notifiche"><Bell /></button>\n            <button className="icon-button" aria-label="Esci da TolcLab" onClick={signOut}><LogOut /></button>
             <div className="avatar" title="Profilo">TL</div>
           </div>
         </header>
