@@ -222,7 +222,7 @@ export default function TutorWorkspace({ onClose }: { onClose: () => void }) {
   function removeAttachment(index: number) {
     const removed = attachments[index];
     if (!removed) return;
-    const bytes = Math.floor(removed.data.length * 3 / 4);
+    const bytes = Math.floor((removed.data?.length ?? 0) * 3 / 4);
     setAttachments((current) => current.filter((_, i) => i !== index));
     setAttachmentBytes((current) => Math.max(0, current - bytes));
   }
