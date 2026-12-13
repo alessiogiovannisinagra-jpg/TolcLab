@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { createClient } from "@/lib/supabase/server";
 
 type Attachment = { name: string; mimeType: string; data: string };
 type ChatMessage = { role: "user" | "assistant"; content: string; attachments?: Attachment[] };
@@ -51,7 +52,35 @@ export async function POST(request: Request) {
     }
   }
 
+  let learningContext = "";
+  try {
+    const supabase = await createClient();
+    const { data: { user } } = await supabase.auth.getUser();
+    if (user) {
+      const { data: profile } = await supabase.from("learning_profiles")
+        .select("education_context, course_name, institution, academic_year, curriculum")
+        .eq("user_id", user.id).maybeSingle();
+      const { data: subjects } = await supabase.from("learning_profile_subjects")
+        .select("subject_name, semester, cfu, status")
+        .eq("user_id", user.id).order("subject_name").limit(80);
+      if (profile || subjects?.length) {
+        learningContext = [
+          "PROFILO DIDATTICO PERSISTENTE DELLO STUDENTE (usa queste informazioni solo quando pertinenti):",
+          profile?.institution ? "Istituzione: " + profile.institution : "",
+          profile?.course_name ? "Corso: " + profile.course_name : "",
+          profile?.academic_year ? "Anno accademico: " + profile.academic_year : "",
+          profile?.curriculum ? "Curriculum: " + profile.curriculum : "",
+          subjects?.length ? "Materie nel percorso: " + subjects.map((s) => s.subject_name + (s.status ? " [" + s.status + "]" : "") + (s.cfu ? " (" + s.cfu + " CFU)" : "")).join("; ") : "",
+          "Non presumere che ogni domanda riguardi il corso di studi. Usa il profilo per contestualizzare soltanto quando lo studente parla di quelle materie o del proprio percorso."
+        ].filter(Boolean).join("\\n");
+      }
+    }
+  } catch (error) {
+    console.info("ATENA: profilo didattico non disponibile", error instanceof Error ? error.message : "unknown");
+  }
+
   const instructions = [
+    learningContext,
     "Sei ATENA, l’assistente intelligente integrato in TolcLab, una piattaforma per lo studio e l’apprendimento in generale.",
     "Non sei un tutor dedicato soltanto ai test di ammissione o alle materie scientifiche: aiuta con qualsiasi materia e ambito formativo, dalla scuola all’università, dalla formazione professionale allo studio autonomo.",
     "Supporta spiegazioni, teoria, esercizi, scrittura, lingue, materie umanistiche e scientifiche, programmazione e competenze pratiche, adattandoti alla richiesta concreta.",
