@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import LibraryWorkspace from "./components/library-workspace";
 import {
   Activity, ArrowRight, Bell, BookMarked, BookOpen, BrainCircuit, CalendarDays,
   CheckCircle2, Clock3, FileText, GraduationCap, LayoutDashboard, Library,
@@ -138,7 +139,9 @@ export default function DashboardPage() {
         )}
 
         <div className="content">
-          {active === "Overview" ? (
+          {active === "Biblioteca" ? (
+            <LibraryWorkspace />
+          ) : active === "Overview" ? (
             <>
               <div className="page-heading">
                 <div><div className="eyebrow">IL TUO LEARNING SPACE</div><h1>Bentornato su TolcLab</h1><p>Il tuo spazio per imparare, organizzare e migliorare.</p></div>
