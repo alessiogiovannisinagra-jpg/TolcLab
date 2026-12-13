@@ -875,9 +875,11 @@ button { cursor: pointer; }
 .dark-theme .tutor-sidebar-item:hover{background:#211e2d}
 .dark-theme .tutor-sidebar-item.active{background:#34264f;color:#e9ddff}
 @media(max-width:600px){
- .tutor-sidebar{width:218px;min-width:218px;padding:12px 9px}
- .tutor-sidebar.collapsed{width:0;min-width:0;padding-left:0;padding-right:0}
+ .tutor-window{position:relative}
+ .tutor-sidebar{position:absolute;z-index:15;left:0;top:0;bottom:0;width:min(270px,82vw);min-width:min(270px,82vw);padding:12px 9px;box-shadow:12px 0 35px #17132924}
+ .tutor-sidebar.collapsed{transform:translateX(-105%);width:min(270px,82vw);min-width:min(270px,82vw);padding-left:9px;padding-right:9px}
  .tutor-sidebar-show{display:grid}
+ .tutor-sidebar-show.is-hidden{display:none}
  .tutor-header{gap:7px;padding:12px 9px}
  .tutor-header>.tutor-new-session{padding:0 8px;font-size:9px}
  .tutor-header>.tutor-new-session span{display:none}
