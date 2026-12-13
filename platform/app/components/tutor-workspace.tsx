@@ -17,10 +17,6 @@ function mathHtml(source: string, displayMode = false) {
   return katex.renderToString(source, { displayMode, throwOnError: false, strict: "ignore" });
 }
 
-function mathHtml(source: string, displayMode = false) {
-  return katex.renderToString(source, { displayMode, throwOnError: false, strict: "ignore" });
-}
-
 function inlineFormat(text: string): ReactNode[] {
   const tokenPattern = /(\\\([\s\S]+?\\\)|\$[^$\n]+\$|\*\*.*?\*\*|\`[^\`]+\`)/g;
   return text.split(tokenPattern).filter(Boolean).map((part, index) => {
