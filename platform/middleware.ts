@@ -1,13 +1,33 @@
+import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 
-export function middleware(request: NextRequest) {
-  // TolcLab è temporaneamente accessibile senza account.
-  // Nessun controllo di sessione o redirect al login.
-  if (request.nextUrl.pathname === "/login") {
-    return NextResponse.redirect(new URL("/", request.url));
-  }
+export async function middleware(request: NextRequest) {
+  const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
+  const anonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
 
-  return NextResponse.next();
+  // La navigazione resta pubblica: il middleware aggiorna soltanto la sessione
+  // quando esiste, senza imporre il login per consultare TolcLab.
+  if (!url || !anonKey) return NextResponse.next({ request });
+
+  let response = NextResponse.next({ request });
+  const supabase = createServerClient(url, anonKey, {
+    cookies: {
+      getAll() {
+        return request.cookies.getAll();
+      },
+      setAll(cookiesToSet) {
+        cookiesToSet.forEach(({ name, value }) => request.cookies.set(name, value));
+        response = NextResponse.next({ request });
+        cookiesToSet.forEach(({ name, value, options }) => {
+          response.cookies.set(name, value, options);
+        });
+      },
+    },
+  });
+
+  // getUser verifica l'identità e consente a SSR di rinnovare i token scaduti.
+  await supabase.auth.getUser();
+  return response;
 }
 
 export const config = {
