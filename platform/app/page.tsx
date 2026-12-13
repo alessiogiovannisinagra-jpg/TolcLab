@@ -1,6 +1,8 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import Link from "next/link";
+import { createClient } from "@/lib/supabase/client";
 import LibraryWorkspace from "./components/library-workspace";
 import PracticeWorkspace from "./components/practice-workspace";
 import StudyPlanWorkspace from "./components/study-plan-workspace";
@@ -98,6 +100,17 @@ export default function DashboardPage() {
   const [darkMode, setDarkMode] = useState(false);
   const [learningGoal, setLearningGoal] = useState<string | null>(null);
   const [learningSubjects, setLearningSubjects] = useState<string[]>([]);
+  const [accountEmail, setAccountEmail] = useState<string | null>(null);
+  const [authBusy, setAuthBusy] = useState(false);
+
+  useEffect(() => {
+    const supabase = createClient();
+    supabase.auth.getUser().then(({ data }) => setAccountEmail(data.user?.email ?? null)).catch(() => setAccountEmail(null));
+    const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, session) => {
+      setAccountEmail(session?.user?.email ?? null);
+    });
+    return () => subscription.unsubscribe();
+  }, []);
 
   useEffect(() => {
     fetch("/api/onboarding").then(async (response) => response.ok ? response.json() : null)
@@ -152,7 +165,27 @@ export default function DashboardPage() {
             <button className="icon-button" aria-label="Apri ATENA" onClick={() => setAssistantOpen(true)}><BrainCircuit /></button>
             <button className="icon-button" aria-label={darkMode ? "Attiva tema chiaro" : "Attiva tema scuro"} onClick={() => setDarkMode(!darkMode)}>{darkMode ? <Sun /> : <Moon />}</button>
             <button className="icon-button" aria-label="Notifiche"><Bell /></button>
-            <div className="avatar" title="TolcLab">TL</div>
+            {accountEmail ? (
+              <button
+                type="button"
+                className="account-button"
+                disabled={authBusy}
+                title={accountEmail}
+                onClick={async () => {
+                  setAuthBusy(true);
+                  try {
+                    const supabase = createClient();
+                    await supabase.auth.signOut();
+                    setAccountEmail(null);
+                  } finally {
+                    setAuthBusy(false);
+                  }
+                }}
+              >{authBusy ? "..." : "Esci"}</button>
+            ) : (
+              <Link className="account-button" href="/login">Accedi</Link>
+            )}
+            <div className="avatar" title={accountEmail || "TolcLab"}>TL</div>
           </div>
         </header>
 
