@@ -10,18 +10,18 @@ export default function LoginPage() {
   const router = useRouter();
   const [setupError, setSetupError] = useState(false);
   const [callbackError, setCallbackError] = useState(false);
-
-  useEffect(() => {
-    const params = new URLSearchParams(window.location.search);
-    setSetupError(params.get("setup") === "supabase");
-    setCallbackError(params.get("error") === "confirmation");
-  }, []);
   const [mode, setMode] = useState<"login" | "signup">("login");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
+
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    setSetupError(params.get("setup") === "supabase");
+    setCallbackError(params.get("error") === "confirmation");
+  }, []);
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -31,13 +31,18 @@ export default function LoginPage() {
 
     try {
       const supabase = createClient();
+
       if (mode === "signup") {
         const { data, error: authError } = await supabase.auth.signUp({
           email,
           password,
-          options: { emailRedirectTo: `${window.location.origin}/auth/callback?next=/onboarding` },
+          options: {
+            emailRedirectTo: `${window.location.origin}/auth/callback?next=/onboarding`,
+          },
         });
+
         if (authError) throw authError;
+
         if (!data.session) {
           setMessage("Account creato. Controlla la tua email per confermare la registrazione, poi accedi.");
         } else {
@@ -46,46 +51,7 @@ export default function LoginPage() {
         }
       } else {
         const { error: authError } = await supabase.auth.signInWithPassword({ email, password });
-        if (authError) {
-          const legacyResponse = await fetch("/api/legacy-verify", {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ email, password }),
-          });
-          const legacyResult = await legacyResponse.json();
-          if (!legacyResult.valid) {
-            throw new Error(legacyResult.setupRequired
-              ? "La migrazione degli account storici non è ancora stata attivata."
-              : "Email o password non corrette.");
-          }
-
-          const { data: migrated, error: migrationError } = await supabase.auth.signUp({
-            email,
-            password,
-            options: {
-              emailRedirectTo: `${window.location.origin}/auth/callback?next=/onboarding`,
-              data: { legacy_migration_pending: true },
-            },
-          });
-          if (migrationError) throw migrationError;
-          if (!migrated.session) {
-            setMessage("Abbiamo riconosciuto il tuo account TolcLab esistente. Conferma l'email dal messaggio che ti abbiamo inviato; poi accedi con la stessa password.");
-            return;
-          }
-        }
-
-        const { data: { user } } = await supabase.auth.getUser();
-        if (user?.user_metadata?.legacy_migration_pending) {
-          const linkResponse = await fetch("/api/legacy-link", {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ email, password }),
-          });
-          const linkResult = await linkResponse.json();
-          if (linkResult.linked) {
-            await supabase.auth.updateUser({ data: { legacy_migration_pending: false } });
-          }
-        }
+        if (authError) throw authError;
 
         const response = await fetch("/api/onboarding");
         if (response.ok) {
