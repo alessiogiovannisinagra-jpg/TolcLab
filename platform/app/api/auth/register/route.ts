@@ -6,14 +6,13 @@ export const runtime = "nodejs";
 
 export async function POST(request: NextRequest) {
   try {
-    const origin = request.headers.get("origin");
-    if (origin) {
-      const originUrl = new URL(origin);
-      const forwardedHost = request.headers.get("x-forwarded-host")?.split(",")[0].trim();
-      const requestHost = forwardedHost || request.headers.get("host");
-      if (!requestHost || originUrl.host !== requestHost) {
-        return NextResponse.json({ error: "Richiesta non autorizzata." }, { status: 403 });
-      }
+    // The app sends JSON. Reject cross-site browser requests without relying on
+    // Host headers rewritten by Railway's reverse proxy.
+    if (!request.headers.get("content-type")?.toLowerCase().includes("application/json")) {
+      return NextResponse.json({ error: "Formato della richiesta non valido." }, { status: 415 });
+    }
+    if (request.headers.get("sec-fetch-site") === "cross-site") {
+      return NextResponse.json({ error: "Richiesta non autorizzata." }, { status: 403 });
     }
 
     const body = await request.json();
@@ -77,7 +76,8 @@ export async function POST(request: NextRequest) {
 
     const { error: signInError } = await supabase.auth.signInWithPassword({ email, password });
     if (signInError) {
-      return NextResponse.json({ error: "Account creato, ma accesso automatico non riuscito. Torna alla schermata di accesso." }, { status: 503 });
+      console.error("Auth registration session creation failed:", signInError.message);
+      return NextResponse.json({ error: "Account creato, ma accesso automatico non riuscito. Prova ad accedere." }, { status: 503 });
     }
 
     response.headers.set("Cache-Control", "no-store");
