@@ -17,21 +17,25 @@ function mathHtml(source: string, displayMode = false) {
   return katex.renderToString(source, { displayMode, throwOnError: false, strict: "ignore" });
 }
 
+function mathHtml(source: string, displayMode = false) {
+  return katex.renderToString(source, { displayMode, throwOnError: false, strict: "ignore" });
+}
+
 function inlineFormat(text: string): ReactNode[] {
-  const tokenPattern = /(\\\\\\([\\s\\S]+?\\\\\\)|\\$[^$\\n]+\\$|\\*\\*.*?\\*\\*|`[^`]+`)/g;
+  const tokenPattern = /(\\\([\s\S]+?\\\)|\$[^$\n]+\$|\*\*.*?\*\*|\`[^\`]+\`)/g;
   return text.split(tokenPattern).filter(Boolean).map((part, index) => {
-    if ((part.startsWith("$") && part.endsWith("$")) || (part.startsWith("\\\\(") && part.endsWith("\\\\)"))) {
+    if ((part.startsWith("$") && part.endsWith("$")) || (part.startsWith("\\(") && part.endsWith("\\)"))) {
       const formula = part.startsWith("$") ? part.slice(1, -1) : part.slice(2, -2);
       return <span className="tutor-inline-math" key={index} dangerouslySetInnerHTML={{ __html: mathHtml(formula) }} />;
     }
     if (part.startsWith("**") && part.endsWith("**")) return <strong key={index}>{part.slice(2, -2)}</strong>;
-    if (part.startsWith("`") && part.endsWith("`")) return <code key={index}>{part.slice(1, -1)}</code>;
+    if (part.startsWith("\`") && part.endsWith("\`")) return <code key={index}>{part.slice(1, -1)}</code>;
     return <span key={index}>{part}</span>;
   });
 }
 
 function FormattedAnswer({ content }: { content: string }) {
-  const lines = content.split("\\n");
+  const lines = content.split("\n");
   const blocks: ReactNode[] = [];
   let list: { ordered: boolean; items: string[] } | null = null;
   let code: string[] | null = null;
@@ -49,31 +53,31 @@ function FormattedAnswer({ content }: { content: string }) {
   lines.forEach((line, index) => {
     const trimmed = line.trim();
     if (displayMath !== null) {
-      if (trimmed === "$$" || trimmed === "\\\\]") {
-        pushMath(displayMath.join("\\n"), index);
+      if (trimmed === "$$" || trimmed === "\\]") {
+        pushMath(displayMath.join("\n"), index);
         displayMath = null;
       } else displayMath.push(line);
       return;
     }
-    if (trimmed === "$$" || trimmed === "\\\\[") {
+    if (trimmed === "$$" || trimmed === "\\[") {
       flushList();
       displayMath = [];
       return;
     }
-    const oneLineMath = trimmed.match(/^\\$\\$([\\s\\S]+?)\\$\\$$/) || trimmed.match(/^\\\\\\[([\\s\\S]+?)\\\\\\]$/);
+    const oneLineMath = trimmed.match(/^\$\$([\s\S]+?)\$\$$/) || trimmed.match(/^\\\[([\s\S]+?)\\\]$/);
     if (oneLineMath) { pushMath(oneLineMath[1], index); return; }
-    if (trimmed.startsWith("```")) {
+    if (trimmed.startsWith("\`\`\`")) {
       flushList();
       if (code) {
-        blocks.push(<pre className="tutor-code-block" key={blocks.length}><code>{code.join("\\n")}</code></pre>);
+        blocks.push(<pre className="tutor-code-block" key={blocks.length}><code>{code.join("\n")}</code></pre>);
         code = null;
       } else code = [];
       return;
     }
     if (code) { code.push(line); return; }
-    const heading = line.match(/^(#{1,3})\\s+(.+)$/);
-    const bullet = line.match(/^\\s*[-*•]\\s+(.+)$/);
-    const numbered = line.match(/^\\s*\\d+[.)]\\s+(.+)$/);
+    const heading = line.match(/^(#{1,3})\s+(.+)$/);
+    const bullet = line.match(/^\s*[-*•]\s+(.+)$/);
+    const numbered = line.match(/^\s*\d+[.)]\s+(.+)$/);
     if (heading) {
       flushList();
       const level = heading[1].length;
@@ -91,8 +95,8 @@ function FormattedAnswer({ content }: { content: string }) {
     }
   });
   flushList();
-  if (displayMath !== null) pushMath(displayMath.join("\\n"), "unfinished-math");
-  if (code !== null) blocks.push(<pre className="tutor-code-block" key="unfinished-code"><code>{code.join("\\n")}</code></pre>);
+  if (displayMath !== null) pushMath(displayMath.join("\n"), "unfinished-math");
+  if (code !== null) blocks.push(<pre className="tutor-code-block" key="unfinished-code"><code>{code.join("\n")}</code></pre>);
   return <div className="tutor-formatted">{blocks}</div>;
 }
 
