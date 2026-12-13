@@ -71,7 +71,7 @@ const sectionContent: Record<string, { eyebrow: string; title: string; descripti
   },
 };
 
-const quickLinks = [
+const learningGoalDescriptions: Record<string, string> = {\n  admission: "preparare un test di ammissione",\n  university: "preparare esami universitari",\n  school: "studiare materie scolastiche",\n  skills: "imparare nuove competenze",\n  personal: "approfondire i tuoi interessi",\n  organize: "organizzare il tuo studio",\n};\n\nconst quickLinks = [
   { title: "Biblioteca", description: "Esplora le risorse didattiche", icon: Library, section: "Biblioteca" },
   { title: "Area Studio", description: "Organizza il tuo apprendimento", icon: BookOpen, section: "Studia" },
   { title: "Esercitazioni", description: "Mettiti alla prova", icon: Target, section: "Esercitati" },
@@ -157,7 +157,7 @@ export default function DashboardPage() {
           ) : active === "Overview" ? (
             <>
               <div className="page-heading">
-                <div><div className="eyebrow">IL TUO LEARNING SPACE</div><h1>Bentornato su TolcLab</h1><p>{learningGoal ? `Il tuo obiettivo: ${{admission:"preparare un test di ammissione",university:"preparare esami universitari",school:"studiare materie scolastiche",skills:"imparare nuove competenze",personal:"approfondire i tuoi interessi",organize:"organizzare il tuo studio"}[learningGoal] ?? "continuare il tuo percorso"}.` : "Il tuo spazio per imparare, organizzare e migliorare."}</p>{learningSubjects.length > 0 && <div className="dashboard-subject-tags">{learningSubjects.slice(0,5).map((subject) => <span key={subject}>{subject}</span>)}{learningSubjects.length > 5 && <span>+{learningSubjects.length - 5}</span>}</div>}</div>
+                <div><div className="eyebrow">IL TUO LEARNING SPACE</div><h1>Bentornato su TolcLab</h1><p>{learningGoal ? `Il tuo obiettivo: ${learningGoalDescriptions[learningGoal] ?? "continuare il tuo percorso"}.` : "Il tuo spazio per imparare, organizzare e migliorare."}</p>{learningSubjects.length > 0 && <div className="dashboard-subject-tags">{learningSubjects.slice(0,5).map((subject) => <span key={subject}>{subject}</span>)}{learningSubjects.length > 5 && <span>+{learningSubjects.length - 5}</span>}</div>}</div>
                 <div className="date-chip"><CalendarDays size={13} style={{ display: "inline", marginRight: 7, verticalAlign: "middle" }} />Il tuo percorso</div>
               </div>
               <section className="hero">
