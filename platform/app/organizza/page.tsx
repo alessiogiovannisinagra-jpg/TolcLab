@@ -151,7 +151,7 @@ export default function StudyHubPage() {
   };
 
   const activeItems = useMemo(() => {
-    if (tab === "overview") return [...items].sort((a, b) => (a.due_at ?? b.created_at).localeCompare(b.due_at ?? a.created_at)).slice(0, 8);
+    if (tab === "overview") return [...items].sort((a, b) => new Date(a.due_at ?? a.created_at).getTime() - new Date(b.due_at ?? b.created_at).getTime()).slice(0, 8);
     return items.filter((item) => item.item_type === tab);
   }, [items, tab]);
 
@@ -202,7 +202,7 @@ export default function StudyHubPage() {
                   <form className="hub-form" onSubmit={saveForm}>
                     {(tab === "agenda" || tab === "goal" || tab === "note" || tab === "exam") && <input style={fieldStyle} required placeholder={tab === "agenda" ? "Titolo dell'impegno" : tab === "goal" ? "Es. Completare il capitolo 3" : tab === "note" ? "Titolo dell'appunto" : "Nome dell'esame"} value={title} onChange={(e) => setTitle(e.target.value)}/>}
                     {(tab === "agenda" || tab === "goal" || tab === "flashcard" || tab === "note" || tab === "exam") && <input style={fieldStyle} placeholder="Materia (facoltativa)" value={subject} onChange={(e) => setSubject(e.target.value)}/>}
-                    {(tab === "agenda" || tab === "goal" || tab === "exam") && <label className="hub-field-label">{tab === "agenda" ? "Data e ora" : tab === "goal" ? "Scadenza" : "Data dell'esame"}<input style={fieldStyle} type={tab === "goal" ? "date" : "datetime-local"} value={date} onChange={(e) => setDate(e.target.value)}/></label>}
+                    {(tab === "agenda" || tab === "goal" || tab === "exam") && <label className="hub-field-label">{tab === "agenda" ? "Data e ora" : tab === "goal" ? "Scadenza" : "Data dell'esame"}<input style={fieldStyle} type={tab === "goal" ? "date" : "datetime-local"} value={tab === "goal" ? date.slice(0, 10) : date} onChange={(e) => setDate(tab === "goal" ? (e.target.value ? `${e.target.value}T12:00` : "") : e.target.value)}/></label>}
                     {tab === "agenda" && <textarea style={{...fieldStyle,minHeight:100,resize:"vertical"}} placeholder="Dettagli o promemoria" value={detail} onChange={(e) => setDetail(e.target.value)}/>}
                     {tab === "goal" && <textarea style={{...fieldStyle,minHeight:100,resize:"vertical"}} placeholder="Come misurerai il completamento?" value={detail} onChange={(e) => setDetail(e.target.value)}/>}
                     {tab === "flashcard" && <><textarea style={{...fieldStyle,minHeight:90,resize:"vertical"}} required placeholder="Fronte: domanda o concetto" value={detail} onChange={(e) => setDetail(e.target.value)}/><textarea style={{...fieldStyle,minHeight:90,resize:"vertical"}} required placeholder="Retro: risposta o spiegazione" value={extra} onChange={(e) => setExtra(e.target.value)}/></>}
