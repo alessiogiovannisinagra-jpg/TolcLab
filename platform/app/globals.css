@@ -409,3 +409,7 @@ button { cursor: pointer; }
 .onboarding-save-error{font-size:12px;color:#b91c1c;background:#fef2f2;border:1px solid #fecaca;border-radius:9px;padding:10px 12px;margin:14px 0 0}
 .onboarding-next:disabled,.onboarding-skip:disabled{opacity:.65;cursor:wait}
 @media(max-width:520px){.auth-card{padding:27px 22px;border-radius:16px}.auth-brand{margin-bottom:34px}.auth-card h1{font-size:30px}}
+
+.dashboard-subject-tags{display:flex;flex-wrap:wrap;gap:7px;margin-top:12px}
+.dashboard-subject-tags span{display:inline-flex;align-items:center;padding:5px 9px;border-radius:999px;background:#f3e8ff;color:#6d28d9;font-size:10px;font-weight:700}
+.dark-theme .dashboard-subject-tags span{background:rgba(124,58,237,.2);color:#c4b5fd}
