@@ -183,17 +183,6 @@ export default function DashboardPage() {
                 </div>
                 <div className="hero-orb"><BrainCircuit /></div>
               </section>
-              <div className="section-head"><h3>Il tuo overview</h3><span className="subtle-note">Dati in attesa di collegamento</span></div>
-              <section className="metrics-grid">
-                {[
-                  { label: "Percorsi attivi", icon: BookMarked },
-                  { label: "Tempo di studio", icon: Clock3 },
-                  { label: "Attività completate", icon: CheckCircle2 },
-                  { label: "Progressi", icon: TrendingUp },
-                ].map(({ label, icon: Icon }) => (
-                  <article className="metric-card" key={label}><div className="metric-top"><span>{label}</span><div className="metric-icon"><Icon /></div></div><div className="metric-value">—</div><div className="metric-note">Nessun dato ancora disponibile</div></article>
-                ))}
-              </section>
               <div className="two-columns">
                 <section><div className="section-head"><h3>I miei percorsi</h3><button onClick={() => changeSection("Il mio percorso")}>Gestisci percorso <ArrowRight size={12} style={{ display: "inline", marginLeft: 3 }} /></button></div><div className="panel"><div className="empty-state"><div className="empty-icon"><BookMarked /></div><strong>Il tuo percorso inizia qui</strong><p>Importa il tuo piano di studi e organizza le materie da qui.</p></div></div></section>
                 <section><div className="section-head"><h3>Continua ad apprendere</h3><button onClick={() => changeSection("Studia")}>Apri Studio <ArrowRight size={12} style={{ display: "inline", marginLeft: 3 }} /></button></div><div className="panel"><div className="empty-state"><div className="empty-icon"><FileText /></div><strong>Nessuna attività recente</strong><p>Le risorse aperte compariranno qui.</p></div></div></section>
