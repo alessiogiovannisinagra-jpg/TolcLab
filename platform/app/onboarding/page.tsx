@@ -5,17 +5,8 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { ArrowRight, Check, GraduationCap, LoaderCircle } from "lucide-react";
 
-type Profile = {
-  first_name?: string | null;
-  last_name?: string | null;
-  institution?: string | null;
-  education_context?: "high-school" | "university" | null;
-  course_name?: string | null;
-};
-
 export default function OnboardingPage() {
   const router = useRouter();
-  const [profile, setProfile] = useState<Profile>({});
   const [firstName, setFirstName] = useState("");
   const [lastName, setLastName] = useState("");
   const [institution, setInstitution] = useState("");
@@ -33,7 +24,6 @@ export default function OnboardingPage() {
     }).then((result) => {
       if (!active) return;
       const value = result.profile ?? {};
-      setProfile(value);
       setFirstName(value.first_name ?? "");
       setLastName(value.last_name ?? "");
       setInstitution(value.institution ?? "");
