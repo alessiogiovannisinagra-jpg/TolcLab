@@ -4,7 +4,7 @@ import { memo, useEffect, useRef, useState } from "react";
 import katex from "katex";
 import "katex/dist/katex.min.css";
 import type { ChangeEvent, FormEvent, ReactNode } from "react";
-import { BrainCircuit, Send, X, Sparkles, LoaderCircle, Paperclip, FileText, Image as ImageIcon, Copy, Check, Plus, BookOpen, Calculator, Lightbulb, ChevronDown } from "lucide-react";
+import { BrainCircuit, Send, X, Sparkles, LoaderCircle, Paperclip, FileText, Image as ImageIcon, Copy, Check, Plus, BookOpen, Calculator, Lightbulb, PanelLeftClose, PanelLeftOpen } from "lucide-react";
 
 type Attachment = { name: string; mimeType: string; data?: string };
 type ConversationSummary = { id: string; title: string; mode: TutorMode; updated_at: string };
@@ -185,7 +185,7 @@ export default function TutorWorkspace({ onClose }: { onClose: () => void }) {
       setConversationId(result.conversation.id);
       setMode(result.conversation.mode ?? "learn");
       setMessages(result.conversation.messages as Message[]);
-      setShowHistory(false);
+
       setError("");
     } catch (caught) {
       setError(caught instanceof Error ? caught.message : "Impossibile aprire la conversazione.");
@@ -249,7 +249,7 @@ export default function TutorWorkspace({ onClose }: { onClose: () => void }) {
   function submit(e: FormEvent<HTMLFormElement>) { e.preventDefault(); void sendMessage(draft); }
   function reset() {
     setConversationId(null);
-    setShowHistory(false);
+
     setMessages([{ role: "assistant", content: "Nuova sessione avviata. ATENA è pronta: su cosa lavoriamo? Scrivi la tua richiesta o allega del materiale." }]);
     setAttachments([]); setAttachmentBytes(0); setError("");
   }
@@ -266,20 +266,32 @@ export default function TutorWorkspace({ onClose }: { onClose: () => void }) {
   return (
     <aside className="tutor-overlay" aria-label="ATENA, assistente didattico di TolcLab">
       <section className="tutor-window">
+        <aside className={`tutor-sidebar ${showSidebar ? "open" : "collapsed"}`} aria-label="Cronologia conversazioni">
+          <div className="tutor-sidebar-top">
+            <div className="tutor-sidebar-brand"><BrainCircuit size={18} /><strong>TolcLab</strong></div>
+            <button type="button" className="tutor-sidebar-toggle" aria-label="Nascondi barra laterale" onClick={() => setShowSidebar(false)}><PanelLeftClose size={17} /></button>
+          </div>
+          <button type="button" className="tutor-sidebar-new" onClick={reset}><Plus size={16} /><span>Nuova chat</span></button>
+          <div className="tutor-sidebar-section"><span>Recenti</span><span>{history.length}</span></div>
+          <div className="tutor-sidebar-list">
+            {history.length ? history.map((item) => <button type="button" key={item.id} className={`tutor-sidebar-item ${conversationId === item.id ? "active" : ""}`} onClick={() => void openConversation(item.id)} title={item.title}><span>{item.title || "Nuova conversazione"}</span><small>{new Date(item.updated_at).toLocaleDateString("it-IT", { day: "2-digit", month: "short" })}</small></button>) : <p className="tutor-sidebar-empty">Le conversazioni salvate appariranno qui.</p>}
+          </div>
+          <div className="tutor-sidebar-bottom">Le tue conversazioni sono salvate nel tuo account.</div>
+        </aside>
+        <div className="tutor-main">
         <header className="tutor-header">
+          <button type="button" className="tutor-sidebar-toggle tutor-sidebar-show" aria-label="Mostra barra laterale" onClick={() => setShowSidebar(true)}><PanelLeftOpen size={18} /></button>
           <div className="tutor-brand-icon"><BrainCircuit size={21} /></div>
           <div className="tutor-heading"><strong>ATENA</strong><span><i /> Assistente intelligente · TolcLab</span></div>
-          <div className="tutor-history-menu"><button className={`tutor-new-session ${showHistory ? "active" : ""}`} aria-expanded={showHistory} aria-haspopup="true" onClick={() => setShowHistory((value) => !value)}><BookOpen size={15} /><span>Conversazioni</span><span className="tutor-history-count">{history.length}</span><ChevronDown size={14} /></button>{showHistory && <div className="tutor-history-dropdown" role="menu"><div className="tutor-history-heading"><strong>Conversazioni salvate</strong><button type="button" onClick={() => setShowHistory(false)}>Chiudi</button></div>{history.length ? history.map((item) => <button type="button" role="menuitem" className="tutor-history-item" key={item.id} onClick={() => void openConversation(item.id)}><span>{item.title}</span><small>{new Date(item.updated_at).toLocaleString("it-IT", { dateStyle: "short", timeStyle: "short" })}</small></button>) : <p>Nessuna conversazione salvata. Le nuove chat appariranno qui.</p>}</div>}</div>
-          <button className="tutor-new-session" onClick={reset}><Plus size={15} /><span>Nuova sessione</span></button>
+          <button className="tutor-new-session" onClick={reset}><Plus size={15} /><span>Nuova chat</span></button>
           <button className="icon-button" aria-label="Chiudi Tutor" onClick={onClose}><X size={18} /></button>
-        </header>
+        </header>>
 
         <div className="tutor-mode-bar" aria-label="Modalità di ATENA">
           <span>Modalità</span>
           {tutorModes.map((item) => <button key={item.id} type="button" className={mode === item.id ? "active" : ""} onClick={() => setMode(item.id)} disabled={loading}>{item.label}</button>)}
         </div>
         <div className="tutor-chat" aria-live="polite">
-          {showHistory && <div className="tutor-history-panel"><div className="tutor-history-heading"><strong>Conversazioni salvate</strong><button type="button" onClick={() => setShowHistory(false)}>Chiudi</button></div>{history.length ? history.map((item) => <button type="button" className="tutor-history-item" key={item.id} onClick={() => void openConversation(item.id)}><span>{item.title}</span><small>{new Date(item.updated_at).toLocaleString("it-IT", { dateStyle: "short", timeStyle: "short" })}</small></button>) : <p>Nessuna conversazione salvata. Le nuove chat appariranno qui.</p>}</div>}
           {messages.length === 1 && !showHistory && (
             <div className="tutor-welcome">
               <div className="tutor-welcome-icon"><BrainCircuit size={22} /></div>
@@ -316,6 +328,7 @@ export default function TutorWorkspace({ onClose }: { onClose: () => void }) {
           </div>
         </form>
         <footer className="tutor-footer"><BookOpen size={13} /> Usa il Tutor per ragionare e imparare: controlla sempre formule, passaggi e risultati.</footer>
+        </div>
       </section>
     </aside>
   );
