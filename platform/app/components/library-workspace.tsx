@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
+import type { FormEvent } from "react";
 import {
   BookOpen, Bookmark, BrainCircuit, FileText, FolderOpen, Search,
   Sparkles, Upload, SlidersHorizontal, ArrowRight, Library, Plus, Trash2, ExternalLink, LoaderCircle
@@ -59,7 +60,7 @@ export default function LibraryWorkspace() {
     return () => { active = false; };
   }, [tab]);
 
-  async function saveResource(event: React.FormEvent<HTMLFormElement>) {
+  async function saveResource(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setSaving(true);
     setCollectionError("");
