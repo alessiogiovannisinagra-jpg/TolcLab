@@ -3,10 +3,10 @@ import { NextResponse } from "next/server";
 type ChatMessage = { role: "user" | "assistant"; content: string };
 
 export async function POST(request: Request) {
-  const apiKey = process.env.OPENAI_API_KEY;
+  const apiKey = process.env.GEMINI_API_KEY;
   if (!apiKey) {
     return NextResponse.json(
-      { error: "Il Tutor è pronto, ma manca la chiave API. Aggiungi OPENAI_API_KEY nelle variabili del servizio Railway e riavvia il deployment." },
+      { error: "Il Tutor è pronto, ma manca la chiave Gemini. Aggiungi GEMINI_API_KEY nelle variabili del servizio Railway." },
       { status: 503 }
     );
   }
@@ -48,27 +48,49 @@ export async function POST(request: Request) {
   ].join("\n");
 
   try {
-    const upstream = await fetch("https://api.openai.com/v1/responses", {
-      method: "POST",
-      headers: { Authorization: `Bearer ${apiKey}`, "Content-Type": "application/json" },
-      body: JSON.stringify({
-        model: process.env.OPENAI_MODEL || "gpt-4.1-mini",
-        instructions,
-        input: (body.messages as ChatMessage[]).map((m) => ({ role: m.role, content: m.content })),
-        max_output_tokens: 1200,
-      }),
-      signal: AbortSignal.timeout(45000),
-    });
+    const upstream = await fetch(
+      "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent",
+      {
+        method: "POST",
+        headers: {
+          "x-goog-api-key": apiKey,
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          systemInstruction: { parts: [{ text: instructions }] },
+          contents: (body.messages as ChatMessage[]).map((m) => ({
+            role: m.role === "assistant" ? "model" : "user",
+            parts: [{ text: m.content }],
+          })),
+          generationConfig: { maxOutputTokens: 1200, temperature: 0.4 },
+        }),
+        signal: AbortSignal.timeout(45000),
+      }
+    );
+
     const data = await upstream.json().catch(() => ({}));
     if (!upstream.ok) {
-      console.error("Tutor provider error:", upstream.status, data?.error?.code || data?.error?.type || "unknown");
-      return NextResponse.json({ error: upstream.status === 401 ? "La chiave API configurata non è valida." : "Il servizio AI non è momentaneamente disponibile. Riprova." }, { status: 502 });
+      const providerMessage = typeof data?.error?.message === "string" ? data.error.message : "";
+      console.error("Tutor Gemini error:", upstream.status, data?.error?.status || "unknown");
+      if (upstream.status === 401 || upstream.status === 403) {
+        return NextResponse.json({ error: "La chiave Gemini non è valida o non è autorizzata." }, { status: 502 });
+      }
+      if (upstream.status === 429) {
+        return NextResponse.json({ error: "Hai raggiunto temporaneamente il limite gratuito di Gemini. Attendi e riprova più tardi." }, { status: 429 });
+      }
+      return NextResponse.json({ error: "Gemini non è momentaneamente disponibile. Riprova." }, { status: 502 });
     }
-    const reply = typeof data.output_text === "string" ? data.output_text.trim() : "";
-    if (!reply) return NextResponse.json({ error: "Il Tutor non ha restituito una risposta. Riprova." }, { status: 502 });
+
+    const parts = data?.candidates?.[0]?.content?.parts;
+    const reply = Array.isArray(parts)
+      ? parts.map((part: { text?: unknown }) => typeof part.text === "string" ? part.text : "").join("").trim()
+      : "";
+    if (!reply) {
+      return NextResponse.json({ error: "Il Tutor non ha restituito una risposta. Riprova." }, { status: 502 });
+    }
     return NextResponse.json({ reply });
   } catch (error) {
-    console.error("Tutor request failed:", error instanceof Error ? error.message : "unknown");
+    console.error("Tutor Gemini request failed:", error instanceof Error ? error.message : "unknown");
     return NextResponse.json({ error: "La richiesta al Tutor è scaduta o non è raggiungibile. Riprova." }, { status: 504 });
   }
 }
