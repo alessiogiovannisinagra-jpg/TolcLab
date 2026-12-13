@@ -303,7 +303,7 @@ export default function TutorWorkspace({ onClose, fullPage = false }: { onClose:
           )}
           {messages.map((message, index) => (
             <article className={`tutor-message ${message.role}`} key={index}>
-              {message.role === "assistant" && <span className="tutor-message-icon"><Sparkles size={14} /></span>}
+              
               <div className="tutor-message-body">
                 {message.role === "assistant" ? <FormattedAnswer content={message.content} /> : <p>{message.content}</p>}
                 {message.attachments?.length ? <div className="tutor-message-files">{message.attachments.map((file, i) => file.mimeType.startsWith("image/") && file.data ? <div className="tutor-sent-image" key={i}><img src={`data:${file.mimeType};base64,${file.data}`} alt={file.name} /><span>{file.name}</span></div> : <span className="tutor-file-chip" key={i}><FileText size={13} />{file.name}</span>)}</div> : null}
