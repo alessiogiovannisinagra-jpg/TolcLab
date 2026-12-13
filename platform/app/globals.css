@@ -845,3 +845,42 @@ button { cursor: pointer; }
  .tutor-history-menu>.tutor-new-session span:not(.tutor-history-count){display:none}
  .tutor-history-dropdown{right:-48px;width:min(340px,calc(100vw - 24px))}
 }
+
+
+/* ATENA - ChatGPT-style conversation sidebar */
+.tutor-window{flex-direction:row;overflow:hidden}
+.tutor-sidebar{width:248px;min-width:248px;display:flex;flex-direction:column;gap:14px;padding:15px 11px 12px;background:var(--canvas);border-right:1px solid var(--line);transition:width .18s,min-width .18s,padding .18s;overflow:hidden}
+.tutor-sidebar.collapsed{width:0;min-width:0;padding-left:0;padding-right:0;border-right:0}
+.tutor-sidebar-top{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:0 3px 4px}
+.tutor-sidebar-brand{display:flex;align-items:center;gap:9px;color:var(--ink);font-size:13px}
+.tutor-sidebar-brand svg{color:var(--violet)}
+.tutor-sidebar-toggle{width:34px;height:34px;display:grid;place-items:center;flex:0 0 34px;border:0;border-radius:8px;background:transparent;color:var(--muted);cursor:pointer}
+.tutor-sidebar-toggle:hover{background:var(--surface);color:var(--ink)}
+.tutor-sidebar-new{display:flex;align-items:center;gap:10px;width:100%;min-height:40px;padding:0 11px;border:1px solid var(--line);border-radius:9px;background:var(--surface);color:var(--ink);font-size:11px;font-weight:700;text-align:left;white-space:nowrap;cursor:pointer}
+.tutor-sidebar-new:hover{border-color:#c4b5fd;background:#f7f3ff;color:#6d28d9}
+.tutor-sidebar-section{display:flex;justify-content:space-between;align-items:center;padding:8px 7px 0;color:var(--muted);font-size:10px;font-weight:750}
+.tutor-sidebar-list{display:flex;flex:1;min-height:0;flex-direction:column;gap:3px;overflow-y:auto;overscroll-behavior:contain}
+.tutor-sidebar-item{display:flex;align-items:center;justify-content:space-between;gap:7px;width:100%;min-width:0;padding:10px 9px;border:0;border-radius:8px;background:transparent;color:var(--ink);text-align:left;cursor:pointer}
+.tutor-sidebar-item:hover{background:var(--surface)}
+.tutor-sidebar-item.active{background:#eee7ff;color:#5b21b6}
+.tutor-sidebar-item>span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:10px;font-weight:650}
+.tutor-sidebar-item small{flex:0 0 auto;color:var(--muted);font-size:9px}
+.tutor-sidebar-empty{margin:4px 7px;color:var(--muted);font-size:10px;line-height:1.55}
+.tutor-sidebar-bottom{padding:10px 7px 2px;border-top:1px solid var(--line);color:var(--muted);font-size:9px;line-height:1.5}
+.tutor-main{display:flex;flex:1;min-width:0;height:100%;flex-direction:column;background:var(--surface)}
+.tutor-sidebar-show{display:none}
+.dark-theme .tutor-sidebar{background:#171521;border-color:#39324b}
+.dark-theme .tutor-sidebar-new{background:#211e2d;border-color:#39324b;color:var(--ink)}
+.dark-theme .tutor-sidebar-new:hover{background:#34264f;border-color:#66518a;color:#d5c1ff}
+.dark-theme .tutor-sidebar-item:hover{background:#211e2d}
+.dark-theme .tutor-sidebar-item.active{background:#34264f;color:#e9ddff}
+@media(max-width:600px){
+ .tutor-sidebar{width:218px;min-width:218px;padding:12px 9px}
+ .tutor-sidebar.collapsed{width:0;min-width:0;padding-left:0;padding-right:0}
+ .tutor-sidebar-show{display:grid}
+ .tutor-header{gap:7px;padding:12px 9px}
+ .tutor-header>.tutor-new-session{padding:0 8px;font-size:9px}
+ .tutor-header>.tutor-new-session span{display:none}
+ .tutor-chat{padding:16px 12px}
+ .tutor-composer{margin:0 10px}
+}
