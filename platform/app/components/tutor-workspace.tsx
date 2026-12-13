@@ -4,7 +4,7 @@ import { memo, useEffect, useRef, useState } from "react";
 import katex from "katex";
 import "katex/dist/katex.min.css";
 import type { ChangeEvent, FormEvent, ReactNode } from "react";
-import { BrainCircuit, Send, X, Sparkles, RotateCcw, LoaderCircle, Paperclip, FileText, Image as ImageIcon, Copy, Check, Plus, ArrowDown, BookOpen, GraduationCap, Calculator, Lightbulb } from "lucide-react";
+import { BrainCircuit, Send, X, Sparkles, LoaderCircle, Paperclip, FileText, Image as ImageIcon, Copy, Check, Plus, BookOpen, Calculator, Lightbulb, ChevronDown } from "lucide-react";
 
 type Attachment = { name: string; mimeType: string; data?: string };
 type ConversationSummary = { id: string; title: string; mode: TutorMode; updated_at: string };
@@ -269,7 +269,7 @@ export default function TutorWorkspace({ onClose }: { onClose: () => void }) {
         <header className="tutor-header">
           <div className="tutor-brand-icon"><BrainCircuit size={21} /></div>
           <div className="tutor-heading"><strong>ATENA</strong><span><i /> Assistente intelligente · TolcLab</span></div>
-          <button className="tutor-new-session" onClick={() => setShowHistory((value) => !value)}><BookOpen size={15} /><span>Cronologia</span></button>
+          <div className="tutor-history-menu"><button className={`tutor-new-session ${showHistory ? "active" : ""}`} aria-expanded={showHistory} aria-haspopup="true" onClick={() => setShowHistory((value) => !value)}><BookOpen size={15} /><span>Conversazioni</span><span className="tutor-history-count">{history.length}</span><ChevronDown size={14} /></button>{showHistory && <div className="tutor-history-dropdown" role="menu"><div className="tutor-history-heading"><strong>Conversazioni salvate</strong><button type="button" onClick={() => setShowHistory(false)}>Chiudi</button></div>{history.length ? history.map((item) => <button type="button" role="menuitem" className="tutor-history-item" key={item.id} onClick={() => void openConversation(item.id)}><span>{item.title}</span><small>{new Date(item.updated_at).toLocaleString("it-IT", { dateStyle: "short", timeStyle: "short" })}</small></button>) : <p>Nessuna conversazione salvata. Le nuove chat appariranno qui.</p>}</div>}</div>
           <button className="tutor-new-session" onClick={reset}><Plus size={15} /><span>Nuova sessione</span></button>
           <button className="icon-button" aria-label="Chiudi Tutor" onClick={onClose}><X size={18} /></button>
         </header>
