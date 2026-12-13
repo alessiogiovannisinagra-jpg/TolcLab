@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 
 type SearchResult = { title: string; url: string; snippet: string };
-type SourcePage = SearchResult & { content: string };
+type SourcePage = SearchResult & { content: string; pdfData?: string };
 
 function cleanJson(value: string) {
   return value.trim().replace(/^```(?:json)?\s*/i, "").replace(/\s*```$/, "");
@@ -87,23 +87,58 @@ async function searchWeb(queries: string[]): Promise<SearchResult[]> {
   return merged;
 }
 
-async function readSource(result: SearchResult): Promise<SourcePage | null> {
+async function readPdf(url: string, title: string, snippet: string): Promise<SourcePage | null> {
   try {
-    const response = await fetch(result.url, {
-      headers: { "User-Agent": "Mozilla/5.0 (compatible; TolcLabStudyPlan/1.0)", "Accept": "text/html,application/xhtml+xml" },
-      signal: AbortSignal.timeout(10000),
+    const response = await fetch(url, {
+      headers: { "User-Agent": "Mozilla/5.0 (compatible; TolcLabStudyPlan/1.0)", "Accept": "application/pdf,*/*" },
+      signal: AbortSignal.timeout(15000),
       redirect: "follow",
     });
     const type = response.headers.get("content-type") || "";
-    if (!response.ok || !type.includes("text/html")) return null;
-    const html = (await response.text()).slice(0, 1_200_000);
-    const title = html.match(/<title[^>]*>([\s\S]*?)<\/title>/i)?.[1];
-    const content = stripHtml(html).slice(0, 14000);
-    if (content.length < 250) return null;
-    return { ...result, title: title ? stripHtml(title).slice(0, 180) : result.title, content };
+    if (!response.ok || (!type.includes("application/pdf") && !url.toLowerCase().includes(".pdf"))) return null;
+    const bytes = Buffer.from(await response.arrayBuffer());
+    if (!bytes.length || bytes.length > 18_000_000) return null;
+    return { title, url: response.url || url, snippet, content: "Documento PDF ufficiale allegato.", pdfData: bytes.toString("base64") };
   } catch { return null; }
 }
 
+async function readSource(result: SearchResult): Promise<SourcePage | null> {
+  try {
+    const response = await fetch(result.url, {
+      headers: { "User-Agent": "Mozilla/5.0 (compatible; TolcLabStudyPlan/1.0)", "Accept": "text/html,application/xhtml+xml,application/pdf" },
+      signal: AbortSignal.timeout(15000),
+      redirect: "follow",
+    });
+    const type = response.headers.get("content-type") || "";
+    if (!response.ok) return null;
+    if (type.includes("application/pdf") || result.url.toLowerCase().includes(".pdf")) {
+      const bytes = Buffer.from(await response.arrayBuffer());
+      if (!bytes.length || bytes.length > 18_000_000) return null;
+      return { ...result, content: "Documento PDF allegato.", pdfData: bytes.toString("base64") };
+    }
+    if (!type.includes("text/html")) return null;
+    const html = (await response.text()).slice(0, 1_200_000);
+    const title = html.match(/<title[^>]*>([\\s\\S]*?)<\\/title>/i)?.[1];
+    const pageTitle = title ? stripHtml(title).slice(0, 180) : result.title;
+
+    // Universities often publish the official study plan as a PDF linked from the course page.
+    const pdfLinks = [...html.matchAll(/<a\\b[^>]*href=["']([^"']+)["'][^>]*>([\\s\\S]*?)<\\/a>/gi)]
+      .map((match) => ({ href: match[1], label: stripHtml(match[2]) }))
+      .filter((link) => /manifesto\\.pdf|piano.*\\.pdf|report=manifesto/i.test(link.href + " " + link.label))
+      .slice(0, 3);
+    for (const link of pdfLinks) {
+      try {
+        const pdfUrl = new URL(decodeHtml(link.href), response.url || result.url).toString();
+        const pdf = await readPdf(pdfUrl, pageTitle, result.snippet);
+        if (pdf) return pdf;
+      } catch { /* ignore malformed PDF link */ }
+    }
+
+    const content = stripHtml(html).slice(0, 14000);
+    if (content.length < 250) return null;
+    return { ...result, title: pageTitle, content };
+  } catch { return null; }
+}
 export async function POST(request: Request) {
   const apiKey = process.env.GEMINI_API_KEY;
   if (!apiKey) return NextResponse.json({ error: "Il servizio di ricerca non è configurato." }, { status: 503 });
@@ -161,7 +196,12 @@ export async function POST(request: Request) {
       method: "POST",
       headers: { "x-goog-api-key": apiKey, "Content-Type": "application/json" },
       body: JSON.stringify({
-        contents: [{ role: "user", parts: [{ text: prompt }] }],
+        contents: [{ role: "user", parts: [
+          { text: prompt },
+          ...pages.filter((page) => page.pdfData).map((page) => ({
+            inlineData: { mimeType: "application/pdf", data: page.pdfData! },
+          })),
+        ] }],
         generationConfig: { temperature: 0.1, maxOutputTokens: 3500 },
       }),
       signal: AbortSignal.timeout(45000),
