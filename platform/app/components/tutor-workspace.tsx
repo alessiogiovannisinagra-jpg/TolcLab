@@ -294,7 +294,7 @@ export default function TutorWorkspace({ onClose }: { onClose: () => void }) {
               {message.role === "assistant" && <span className="tutor-message-icon"><Sparkles size={14} /></span>}
               <div className="tutor-message-body">
                 {message.role === "assistant" ? <FormattedAnswer content={message.content} /> : <p>{message.content}</p>}
-                {message.attachments?.length ? <div className="tutor-message-files">{message.attachments.map((file, i) => file.mimeType.startsWith("image/") ? <div className="tutor-sent-image" key={i}><img src={`data:${file.mimeType};base64,${file.data}`} alt={file.name} /><span>{file.name}</span></div> : <span className="tutor-file-chip" key={i}><FileText size={13} />{file.name}</span>)}</div> : null}
+                {message.attachments?.length ? <div className="tutor-message-files">{message.attachments.map((file, i) => file.mimeType.startsWith("image/") && file.data ? <div className="tutor-sent-image" key={i}><img src={`data:${file.mimeType};base64,${file.data}`} alt={file.name} /><span>{file.name}</span></div> : <span className="tutor-file-chip" key={i}><FileText size={13} />{file.name}</span>)}</div> : null}
                 {message.role === "assistant" && <button className="tutor-copy" onClick={() => void copyMessage(message.content, index)} aria-label="Copia risposta">{copiedIndex === index ? <Check size={13} /> : <Copy size={13} />}{copiedIndex === index ? "Copiato" : "Copia"}</button>}
               </div>
             </article>
