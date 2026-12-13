@@ -292,7 +292,7 @@ export default function TutorWorkspace({ onClose }: { onClose: () => void }) {
           {tutorModes.map((item) => <button key={item.id} type="button" className={mode === item.id ? "active" : ""} onClick={() => setMode(item.id)} disabled={loading}>{item.label}</button>)}
         </div>
         <div className="tutor-chat" aria-live="polite">
-          {messages.length === 1 && !showHistory && (
+          {messages.length === 1 && (
             <div className="tutor-welcome">
               <div className="tutor-welcome-icon"><BrainCircuit size={22} /></div>
               <span className="tutor-eyebrow">ATENA · INTELLIGENZA PER L’APPRENDIMENTO</span>
