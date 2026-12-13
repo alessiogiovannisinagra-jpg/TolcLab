@@ -935,3 +935,17 @@ button { cursor: pointer; }
 .tutor-message.assistant .tutor-message-body{padding:2px 0 8px;background:transparent;border:0;border-radius:0;box-shadow:none}
 .tutor-message.assistant .tutor-copy{margin-left:0}
 .dark-theme .tutor-message.assistant .tutor-message-body{background:transparent;border:0}
+
+
+/* ATENA compact question composer: give more room to read answers */
+.tutor-composer{gap:5px!important;padding:8px 11px!important}
+.tutor-composer textarea{min-height:32px!important;max-height:105px!important;padding:2px 3px!important;resize:none!important;line-height:1.45!important}
+.tutor-composer-actions{padding-top:6px!important}
+.tutor-composer-actions button{height:34px!important}
+.tutor-composer-actions .tutor-send-button{width:36px!important;flex-basis:36px!important}
+@media(max-width:650px){
+  .tutor-composer{margin:0 10px!important;padding:7px 9px!important;gap:4px!important}
+  .tutor-composer textarea{min-height:30px!important;max-height:90px!important;font-size:13px!important}
+  .tutor-composer-actions{padding-top:5px!important}
+  .tutor-composer-actions button{height:32px!important}
+}
