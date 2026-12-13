@@ -1,13 +1,14 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import {
   BookOpen, Bookmark, BrainCircuit, FileText, FolderOpen, Search,
-  Sparkles, Upload, SlidersHorizontal, ArrowRight, Library
+  Sparkles, Upload, SlidersHorizontal, ArrowRight, Library, Plus, Trash2, ExternalLink, LoaderCircle
 } from "lucide-react";
 
 type LibraryTab = "catalogo" | "raccolta" | "ai";
 type ResourceType = "Tutte" | "Lezioni" | "Dispense" | "Esercizi" | "Video";
+type SavedResource = { id: string; title: string; url: string; resource_type: string; notes: string | null; created_at: string };
 
 const tabs: { id: LibraryTab; label: string; icon: typeof BookOpen }[] = [
   { id: "catalogo", label: "Catalogo", icon: Library },
@@ -19,6 +20,13 @@ export default function LibraryWorkspace() {
   const [tab, setTab] = useState<LibraryTab>("catalogo");
   const [query, setQuery] = useState("");
   const [type, setType] = useState<ResourceType>("Tutte");
+  const [savedItems, setSavedItems] = useState<SavedResource[]>([]);
+  const [saveTitle, setSaveTitle] = useState("");
+  const [saveUrl, setSaveUrl] = useState("");
+  const [saveType, setSaveType] = useState("Link");
+  const [saveNotes, setSaveNotes] = useState("");
+  const [saving, setSaving] = useState(false);
+  const [collectionError, setCollectionError] = useState("");
 
   const tabCopy = useMemo(() => ({
     catalogo: {
@@ -39,6 +47,45 @@ export default function LibraryWorkspace() {
   }), []);
 
   const copy = tabCopy[tab];
+
+  useEffect(() => {
+    if (tab !== "raccolta") return;
+    let active = true;
+    fetch("/api/library/bookmarks", { cache: "no-store" }).then(async (response) => {
+      const result = await response.json().catch(() => ({}));
+      if (!response.ok) throw new Error(result.error || "Accedi per visualizzare la raccolta.");
+      if (active) setSavedItems((result.items ?? []) as SavedResource[]);
+    }).catch((error) => { if (active) setCollectionError(error instanceof Error ? error.message : "Raccolta non disponibile."); });
+    return () => { active = false; };
+  }, [tab]);
+
+  async function saveResource(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    setSaving(true);
+    setCollectionError("");
+    try {
+      const response = await fetch("/api/library/bookmarks", {
+        method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ title: saveTitle, url: saveUrl, resourceType: saveType, notes: saveNotes }),
+      });
+      const result = await response.json().catch(() => ({}));
+      if (!response.ok) throw new Error(result.error || "Non è stato possibile salvare la risorsa.");
+      setSavedItems((items) => [result.item as SavedResource, ...items]);
+      setSaveTitle(""); setSaveUrl(""); setSaveNotes(""); setSaveType("Link");
+    } catch (error) {
+      setCollectionError(error instanceof Error ? error.message : "Errore durante il salvataggio.");
+    } finally { setSaving(false); }
+  }
+
+  async function removeResource(id: string) {
+    const response = await fetch("/api/library/bookmarks?id=" + encodeURIComponent(id), { method: "DELETE" });
+    if (!response.ok) {
+      const result = await response.json().catch(() => ({}));
+      setCollectionError(result.error || "Non è stato possibile rimuovere la risorsa.");
+      return;
+    }
+    setSavedItems((items) => items.filter((item) => item.id !== id));
+  }
 
   return (
     <div className="library-workspace">
@@ -97,12 +144,16 @@ export default function LibraryWorkspace() {
       )}
 
       {tab === "raccolta" && (
-        <section className="library-empty-panel collection-empty">
-          <div className="library-empty-icon"><Bookmark size={24} /></div>
-          <span className="library-empty-label">PERSONAL COLLECTION</span>
-          <h3>La tua raccolta, tutta in un posto.</h3>
-          <p>Le risorse che salverai dal catalogo saranno disponibili qui, organizzate e facili da ritrovare.</p>
-          <button className="library-secondary-button" onClick={() => setTab("catalogo")}>Vai al catalogo <ArrowRight size={14} /></button>
+        <section className="library-collection">
+          <form className="library-save-form" onSubmit={saveResource}>
+            <div><span className="library-empty-label">AGGIUNGI ALLA RACCOLTA</span><h3>Salva una risorsa personale</h3><p>Inserisci un link a una lezione, una dispensa o un materiale che vuoi ritrovare in seguito.</p></div>
+            <label>Titolo<input value={saveTitle} onChange={(event) => setSaveTitle(event.target.value)} required maxLength={180} placeholder="Es. Appunti di analisi matematica" /></label>
+            <label>Indirizzo web<input type="url" value={saveUrl} onChange={(event) => setSaveUrl(event.target.value)} required placeholder="https://..." /></label>
+            <div className="library-save-bottom"><label>Tipologia<select value={saveType} onChange={(event) => setSaveType(event.target.value)}><option>Link</option><option>Lezione</option><option>Dispensa</option><option>Video</option><option>Esercizio</option><option>Altro</option></select></label><label>Nota <span className="study-plan-optional">Facoltativa</span><input value={saveNotes} onChange={(event) => setSaveNotes(event.target.value)} maxLength={1000} placeholder="A cosa ti serve questa risorsa?" /></label><button type="submit" disabled={saving || !saveTitle.trim() || !saveUrl.trim()}>{saving ? <LoaderCircle size={15} /> : <Plus size={15} />} {saving ? "Salvataggio..." : "Salva risorsa"}</button></div>
+            {collectionError && <p className="library-collection-error" role="alert">{collectionError}</p>}
+          </form>
+          <div className="library-section-title"><div><h3>Le tue risorse salvate</h3><p>{savedItems.length} {savedItems.length === 1 ? "elemento" : "elementi"} nella raccolta personale.</p></div></div>
+          {savedItems.length ? <div className="library-saved-list">{savedItems.map((item) => <article className="library-saved-item" key={item.id}><div className="library-saved-icon"><Bookmark size={17} /></div><div className="library-saved-copy"><strong>{item.title}</strong><span>{item.resource_type}{item.notes ? " · " + item.notes : ""}</span><a href={item.url} target="_blank" rel="noreferrer">{item.url} <ExternalLink size={12} /></a></div><button type="button" aria-label={"Rimuovi " + item.title} onClick={() => void removeResource(item.id)}><Trash2 size={15} /></button></article>)}</div> : <section className="library-empty-panel collection-empty"><div className="library-empty-icon"><Bookmark size={24} /></div><h3>La tua raccolta inizia da qui.</h3><p>Le risorse che salvi saranno disponibili nel tuo account anche quando accedi da un altro dispositivo.</p></section>}
         </section>
       )}
 
