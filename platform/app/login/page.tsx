@@ -30,22 +30,39 @@ export default function LoginPage() {
     setMessage("");
 
     try {
+      const supabase = createClient();
+      const normalizedEmail = email.trim().toLowerCase();
+
       if (mode === "signup") {
-        const response = await fetch("/api/auth/register", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ email, password }),
+        const redirectTo = new URL(
+          "/auth/callback?next=/onboarding",
+          window.location.origin,
+        ).toString();
+
+        const { data, error: signUpError } = await supabase.auth.signUp({
+          email: normalizedEmail,
+          password,
+          options: { emailRedirectTo: redirectTo },
         });
-        const result = await response.json();
-        if (!response.ok) throw new Error(result.error || "Registrazione non riuscita. Riprova.");
-        setMessage("Account creato. Il tuo spazio TolcLab è pronto.");
-        router.push("/onboarding");
-        router.refresh();
+
+        if (signUpError) throw signUpError;
+
+        if (data.session) {
+          router.replace("/onboarding");
+          router.refresh();
+          return;
+        }
+
+        setMessage(
+          "Registrazione avviata. Se la conferma email è attiva, controlla la tua casella e apri il link per completare l'accesso.",
+        );
         return;
       }
 
-      const supabase = createClient();
-      const { error: authError } = await supabase.auth.signInWithPassword({ email, password });
+      const { error: authError } = await supabase.auth.signInWithPassword({
+        email: normalizedEmail,
+        password,
+      });
       if (authError) throw authError;
 
       const response = await fetch("/api/onboarding");
