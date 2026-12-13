@@ -8,6 +8,13 @@ import { BrainCircuit, Send, X, Sparkles, RotateCcw, LoaderCircle, Paperclip, Fi
 
 type Attachment = { name: string; mimeType: string; data: string };
 type Message = { role: "user" | "assistant"; content: string; attachments?: Attachment[] };
+type TutorMode = "learn" | "practice" | "check" | "review";
+const tutorModes: { id: TutorMode; label: string }[] = [
+  { id: "learn", label: "Spiega" },
+  { id: "practice", label: "Esercizi" },
+  { id: "check", label: "Verifica" },
+  { id: "review", label: "Ripasso" },
+];
 
 const MAX_FILES = 4;
 const MAX_TOTAL_BYTES = 10 * 1024 * 1024;
@@ -104,6 +111,7 @@ export default function TutorWorkspace({ onClose }: { onClose: () => void }) {
   const [attachments, setAttachments] = useState<Attachment[]>([]);
   const [attachmentBytes, setAttachmentBytes] = useState(0);
   const [loading, setLoading] = useState(false);
+  const [mode, setMode] = useState<TutorMode>("learn");
   const [error, setError] = useState("");
   const [copiedIndex, setCopiedIndex] = useState<number | null>(null);
   const fileInput = useRef<HTMLInputElement>(null);
@@ -153,7 +161,7 @@ export default function TutorWorkspace({ onClose }: { onClose: () => void }) {
     const next = [...messages, userMessage];
     setMessages(next); setDraft(""); setAttachments([]); setAttachmentBytes(0); setError(""); setLoading(true);
     try {
-      const response = await fetch("/api/tutor", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ messages: next.slice(-16) }) });
+      const response = await fetch("/api/tutor", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ messages: next.slice(-16), mode }) });
       const data = await response.json().catch(() => ({}));
       if (!response.ok) throw new Error(data.error || "Non riesco a contattare il Tutor. Riprova tra poco.");
       setMessages((current) => [...current, { role: "assistant", content: data.reply }]);
@@ -186,13 +194,17 @@ export default function TutorWorkspace({ onClose }: { onClose: () => void }) {
           <button className="icon-button" aria-label="Chiudi Tutor" onClick={onClose}><X size={18} /></button>
         </header>
 
+        <div className="tutor-mode-bar" aria-label="Modalità di ATENA">
+          <span>Modalità</span>
+          {tutorModes.map((item) => <button key={item.id} type="button" className={mode === item.id ? "active" : ""} onClick={() => setMode(item.id)} disabled={loading}>{item.label}</button>)}
+        </div>
         <div className="tutor-chat" aria-live="polite">
           {messages.length === 1 && (
             <div className="tutor-welcome">
               <div className="tutor-welcome-icon"><BrainCircuit size={22} /></div>
               <span className="tutor-eyebrow">ATENA · INTELLIGENZA PER L’APPRENDIMENTO</span>
-              <h2>Da cosa iniziamo oggi?</h2>
-              <p>Chiedi una spiegazione, lavora su un esercizio o carica il materiale che vuoi approfondire.</p>
+              <h2>Studiamo con metodo.</h2>
+              <p>ATENA tiene conto del tuo percorso didattico e del lavoro svolto in questa sessione. Scegli una modalità oppure carica i tuoi materiali.</p>
               <div className="tutor-starters">{starters.map((item) => <button key={item.title} onClick={() => void sendMessage(item.prompt)}><span>{item.icon}</span><strong>{item.title}</strong><span className="tutor-starter-arrow">↗</span></button>)}</div>
             </div>
           )}
