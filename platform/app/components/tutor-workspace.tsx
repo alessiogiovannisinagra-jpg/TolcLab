@@ -1,6 +1,8 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import katex from "katex";
+import "katex/dist/katex.min.css";
 import type { ChangeEvent, FormEvent, ReactNode } from "react";
 import { BrainCircuit, Send, X, Sparkles, RotateCcw, LoaderCircle, Paperclip, FileText, Image as ImageIcon, Copy, Check, Plus, ArrowDown, BookOpen, GraduationCap, Calculator, Lightbulb } from "lucide-react";
 
@@ -11,8 +13,17 @@ const MAX_FILES = 4;
 const MAX_TOTAL_BYTES = 10 * 1024 * 1024;
 const ACCEPTED_TYPES = ["image/jpeg", "image/png", "image/webp", "image/gif", "application/pdf"];
 
+function mathHtml(source: string, displayMode = false) {
+  return katex.renderToString(source, { displayMode, throwOnError: false, strict: "ignore" });
+}
+
 function inlineFormat(text: string): ReactNode[] {
-  return text.split(/(\*\*.*?\*\*|`[^`]+`)/g).map((part, index) => {
+  const tokenPattern = /(\\\\\\([\\s\\S]+?\\\\\\)|\\$[^$\\n]+\\$|\\*\\*.*?\\*\\*|`[^`]+`)/g;
+  return text.split(tokenPattern).filter(Boolean).map((part, index) => {
+    if ((part.startsWith("$") && part.endsWith("$")) || (part.startsWith("\\\\(") && part.endsWith("\\\\)"))) {
+      const formula = part.startsWith("$") ? part.slice(1, -1) : part.slice(2, -2);
+      return <span className="tutor-inline-math" key={index} dangerouslySetInnerHTML={{ __html: mathHtml(formula) }} />;
+    }
     if (part.startsWith("**") && part.endsWith("**")) return <strong key={index}>{part.slice(2, -2)}</strong>;
     if (part.startsWith("`") && part.endsWith("`")) return <code key={index}>{part.slice(1, -1)}</code>;
     return <span key={index}>{part}</span>;
@@ -20,29 +31,49 @@ function inlineFormat(text: string): ReactNode[] {
 }
 
 function FormattedAnswer({ content }: { content: string }) {
-  const lines = content.split("\n");
+  const lines = content.split("\\n");
   const blocks: ReactNode[] = [];
   let list: { ordered: boolean; items: string[] } | null = null;
   let code: string[] | null = null;
+  let displayMath: string[] | null = null;
   const flushList = () => {
     if (!list) return;
     const Tag = list.ordered ? "ol" : "ul";
     blocks.push(<Tag className="tutor-answer-list" key={blocks.length}>{list.items.map((item, i) => <li key={i}>{inlineFormat(item)}</li>)}</Tag>);
     list = null;
   };
+  const pushMath = (source: string, key: number | string) => {
+    flushList();
+    blocks.push(<div className="tutor-formula" key={key} dangerouslySetInnerHTML={{ __html: mathHtml(source, true) }} />);
+  };
   lines.forEach((line, index) => {
-    if (line.trim().startsWith("```")) {
+    const trimmed = line.trim();
+    if (displayMath !== null) {
+      if (trimmed === "$$" || trimmed === "\\\\]") {
+        pushMath(displayMath.join("\\n"), index);
+        displayMath = null;
+      } else displayMath.push(line);
+      return;
+    }
+    if (trimmed === "$$" || trimmed === "\\\\[") {
+      flushList();
+      displayMath = [];
+      return;
+    }
+    const oneLineMath = trimmed.match(/^\\$\\$([\\s\\S]+?)\\$\\$$/) || trimmed.match(/^\\\\\\[([\\s\\S]+?)\\\\\\]$/);
+    if (oneLineMath) { pushMath(oneLineMath[1], index); return; }
+    if (trimmed.startsWith("```")) {
       flushList();
       if (code) {
-        blocks.push(<pre className="tutor-code-block" key={blocks.length}><code>{code.join("\n")}</code></pre>);
+        blocks.push(<pre className="tutor-code-block" key={blocks.length}><code>{code.join("\\n")}</code></pre>);
         code = null;
       } else code = [];
       return;
     }
     if (code) { code.push(line); return; }
-    const heading = line.match(/^(#{1,3})\s+(.+)$/);
-    const bullet = line.match(/^\s*[-*•]\s+(.+)$/);
-    const numbered = line.match(/^\s*\d+[.)]\s+(.+)$/);
+    const heading = line.match(/^(#{1,3})\\s+(.+)$/);
+    const bullet = line.match(/^\\s*[-*•]\\s+(.+)$/);
+    const numbered = line.match(/^\\s*\\d+[.)]\\s+(.+)$/);
     if (heading) {
       flushList();
       const level = heading[1].length;
@@ -54,19 +85,14 @@ function FormattedAnswer({ content }: { content: string }) {
       list.items.push((bullet || numbered)![1]);
     } else {
       flushList();
-      const trimmed = line.trim();
       if (!trimmed) return;
-      if ((trimmed.startsWith("$$") && trimmed.endsWith("$$")) || (trimmed.startsWith("\\[") && trimmed.endsWith("\\]"))) {
-        blocks.push(<div className="tutor-formula" key={index}>{trimmed.replace(/^\$\$|\$\$$|^\\\[|\\\]$/g, "").trim()}</div>);
-      } else if (/^[-_]{3,}$/.test(trimmed)) {
-        blocks.push(<hr key={index} />);
-      } else {
-        blocks.push(<p key={index}>{inlineFormat(trimmed)}</p>);
-      }
+      if (/^[-_]{3,}$/.test(trimmed)) blocks.push(<hr key={index} />);
+      else blocks.push(<p key={index}>{inlineFormat(trimmed)}</p>);
     }
   });
   flushList();
-  if (code !== null) blocks.push(<pre className="tutor-code-block" key="unfinished-code"><code>{(code as string[]).join("\n")}</code></pre>);
+  if (displayMath !== null) pushMath(displayMath.join("\\n"), "unfinished-math");
+  if (code !== null) blocks.push(<pre className="tutor-code-block" key="unfinished-code"><code>{code.join("\\n")}</code></pre>);
   return <div className="tutor-formatted">{blocks}</div>;
 }
 
