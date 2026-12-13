@@ -92,7 +92,7 @@ function FormattedAnswer({ content }: { content: string }) {
   });
   flushList();
   if (displayMath !== null) pushMath((displayMath as string[]).join("\n"), "unfinished-math");
-  if (code !== null) blocks.push(<pre className="tutor-code-block" key="unfinished-code"><code>{code.join("\n")}</code></pre>);
+  if (code !== null) blocks.push(<pre className="tutor-code-block" key="unfinished-code"><code>{(code as string[]).join("\n")}</code></pre>);
   return <div className="tutor-formatted">{blocks}</div>;
 }
 
