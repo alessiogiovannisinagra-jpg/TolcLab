@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { ArrowRight, CheckCircle2, CircleHelp, RotateCcw, Target } from "lucide-react";
-import questionData from "../../../tolclab_full_database.json";
+import questionData from "../../data/question-bank.json";
 
 type Question = { text: string; opts: string[]; correct: number };
 const questionBank = questionData as Record<string, Question[]>;
