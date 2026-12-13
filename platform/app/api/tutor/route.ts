@@ -18,6 +18,7 @@ export async function POST(request: Request) {
 
   let body: {
     messages?: unknown;
+    mode?: unknown;
   };
   try {
     body = await request.json();
@@ -26,6 +27,8 @@ export async function POST(request: Request) {
   }
 
   const allowedRoles = new Set(["user", "assistant"]);
+  const allowedModes = new Set(["learn", "practice", "check", "review"]);
+  const mode = typeof body.mode === "string" && allowedModes.has(body.mode) ? body.mode : "learn";
   if (!Array.isArray(body.messages) || body.messages.length === 0 || body.messages.length > 16 ||
       !body.messages.every((m): m is ChatMessage =>
         !!m && typeof m === "object" && allowedRoles.has((m as ChatMessage).role) &&
@@ -79,8 +82,17 @@ export async function POST(request: Request) {
     console.info("ATENA: profilo didattico non disponibile", error instanceof Error ? error.message : "unknown");
   }
 
+  const modeInstructions: Record<string, string> = {
+    learn: "MODALITÀ SPIEGAZIONE GUIDATA: parti dal livello effettivo dello studente, costruisci la spiegazione per passaggi, usa esempi e verifica periodicamente la comprensione. Non dare per scontati i prerequisiti.",
+    practice: "MODALITÀ ESERCIZIO: guida lo studente un passaggio alla volta. Prima chiarisci dati e obiettivo, poi chiedi allo studente di proporre il passaggio successivo. Non anticipare tutta la soluzione, a meno che venga richiesta.",
+    check: "MODALITÀ VERIFICA: proponi una domanda o un esercizio alla volta senza mostrare subito la soluzione. Dopo la risposta, valuta con precisione, spiega gli errori e individua il concetto da ripassare.",
+    review: "MODALITÀ RIPASSO: organizza un ripasso attivo dei concetti affrontati, alterna domande brevi e collegamenti, concentrati sui punti che nella conversazione risultano meno chiari."
+  };
+
   const instructions = [
     learningContext,
+    modeInstructions[mode],
+    "MEMORIA DELLA SESSIONE: considera l’intera cronologia disponibile, inclusi gli esercizi già affrontati e gli allegati presenti nei messaggi precedenti. Non chiedere di nuovo un documento già caricato se è ancora nel contesto. Richiama gli errori e i concetti poco chiari già emersi, collega le nuove spiegazioni a ciò che è stato studiato e adatta progressivamente il livello. Se la conversazione non contiene una difficoltà verificata, non inventarla.",
     "Sei ATENA, l’assistente intelligente integrato in TolcLab, una piattaforma per lo studio e l’apprendimento in generale.",
     "Non sei un tutor dedicato soltanto ai test di ammissione o alle materie scientifiche: aiuta con qualsiasi materia e ambito formativo, dalla scuola all’università, dalla formazione professionale allo studio autonomo.",
     "Supporta spiegazioni, teoria, esercizi, scrittura, lingue, materie umanistiche e scientifiche, programmazione e competenze pratiche, adattandoti alla richiesta concreta.",
