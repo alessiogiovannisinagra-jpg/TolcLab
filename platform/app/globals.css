@@ -459,3 +459,65 @@ button { cursor: pointer; }
   .tutor-composer { margin:0 14px; }
   .tutor-footer { padding:10px 14px 13px; }
 }
+
+
+/* Tutor visual refinement */
+.tutor-overlay { padding:18px; justify-content:flex-end; background:rgba(15,12,28,.48); backdrop-filter:blur(7px); }
+.tutor-window { width:min(760px,100%); height:100%; border:1px solid rgba(255,255,255,.55); border-radius:20px; overflow:hidden; box-shadow:0 28px 90px rgba(18,12,38,.28); }
+.tutor-header { padding:18px 22px; background:linear-gradient(180deg,var(--surface),color-mix(in srgb,var(--surface) 92%,#f3eaff)); }
+.tutor-brand-icon { width:42px; height:42px; border-radius:14px; background:linear-gradient(145deg,#8b5cf6,#6d28d9); box-shadow:0 7px 18px rgba(124,58,237,.24); }
+.tutor-heading strong { font-size:15px; letter-spacing:-.35px; }
+.tutor-heading span { font-size:10px; }
+.tutor-header .icon-button { transition:background .16s,border-color .16s,color .16s,transform .16s; }
+.tutor-header .icon-button:hover { background:#f3efff; border-color:#d8c8ff; color:#6d28d9; transform:translateY(-1px); }
+.tutor-settings { grid-template-columns: minmax(115px,.7fr) minmax(125px,.8fr) minmax(0,1.8fr); gap:12px; padding:16px 22px; background:var(--surface); }
+.tutor-settings label { gap:7px; font-size:10px; letter-spacing:.1px; }
+.tutor-settings select,.tutor-settings input { min-height:40px; padding:10px 12px; border-radius:10px; font-size:11px; transition:border-color .15s,box-shadow .15s; }
+.tutor-settings select:focus,.tutor-settings input:focus { border-color:#a78bfa; box-shadow:0 0 0 3px rgba(124,58,237,.1); }
+.tutor-settings .tutor-topic { grid-column:auto; }
+.tutor-chat { padding:26px clamp(18px,4vw,36px); gap:18px; background:linear-gradient(180deg,var(--canvas),color-mix(in srgb,var(--canvas) 96%,#eee7ff)); }
+.tutor-message { max-width:min(88%,620px); gap:10px; animation:tutor-message-in .2s ease-out; }
+.tutor-message>div { padding:14px 16px; border-radius:15px; font-size:13px; line-height:1.8; box-shadow:0 2px 8px rgba(30,20,50,.035); }
+.tutor-message.assistant>div { background:var(--surface); border:1px solid var(--line); border-top-left-radius:5px; }
+.tutor-message.user>div { background:linear-gradient(135deg,#8050e8,#6d28d9); border-radius:15px 15px 5px 15px; box-shadow:0 6px 16px rgba(109,40,217,.16); }
+.tutor-message-icon { width:27px; height:27px; flex:0 0 27px; display:grid; place-items:center; padding:0; margin-top:4px; border-radius:9px; background:#eee7ff; color:#7c3aed; }
+.tutor-starters { gap:9px; margin:0 0 0 37px; max-width:430px; }
+.tutor-starters button { padding:11px 14px; border-radius:11px; background:var(--surface); color:#6840a5; font-size:11px; transition:transform .15s,border-color .15s,background .15s; }
+.tutor-starters button:hover { transform:translateX(2px); border-color:#b9a2f5; background:#faf8ff; }
+.tutor-thinking { padding:10px 13px; border:1px solid var(--line); border-radius:12px; background:var(--surface); width:fit-content; }
+.tutor-composer { display:flex; flex-wrap:wrap; align-items:stretch; gap:8px; margin:0 22px; padding:12px; border:1px solid #ddd6eb; border-radius:16px; background:var(--surface); box-shadow:0 8px 26px rgba(31,20,55,.07); transition:border-color .15s,box-shadow .15s; }
+.tutor-composer:focus-within { border-color:#b9a2f5; box-shadow:0 0 0 3px rgba(124,58,237,.08),0 8px 26px rgba(31,20,55,.06); }
+.tutor-composer textarea { flex:1 1 100%; width:100%; min-height:54px; padding:3px 4px; font-size:13px; line-height:1.65; }
+.tutor-composer-actions { display:flex; align-items:center; gap:9px; width:100%; padding-top:9px; border-top:1px solid var(--line); }
+.tutor-composer-actions button { width:38px; height:38px; flex:0 0 38px; border-radius:11px; transition:transform .15s,background .15s,box-shadow .15s; }
+.tutor-composer-actions button[type="submit"] { margin-left:auto; background:linear-gradient(135deg,#8b5cf6,#6d28d9); box-shadow:0 5px 13px rgba(109,40,217,.2); }
+.tutor-composer-actions button[type="submit"]:not(:disabled):hover { transform:translateY(-1px); box-shadow:0 8px 18px rgba(109,40,217,.28); }
+.tutor-composer-actions .tutor-attach-button { display:inline-flex; align-items:center; justify-content:center; gap:7px; width:auto; min-width:90px; padding:0 12px; border:1px solid var(--line); background:var(--canvas); color:var(--muted); font-size:11px; font-weight:700; }
+.tutor-composer-actions .tutor-attach-button:not(:disabled):hover { color:#6d28d9; border-color:#c4b5fd; background:#faf8ff; }
+.tutor-attach-hint { color:var(--muted); font-size:10px; }
+.tutor-pending-files { display:flex; flex-wrap:wrap; gap:7px; width:100%; }
+.tutor-file-chip { display:inline-flex; align-items:center; gap:6px; max-width:100%; padding:7px 9px; border:1px solid #e8defc; border-radius:9px; background:#faf8ff; color:#6840a5; font-size:10px; overflow-wrap:anywhere; }
+.tutor-file-chip button { width:18px; height:18px; display:grid; place-items:center; padding:0; border:0; border-radius:5px; background:transparent; color:inherit; }
+.tutor-message-files { display:flex; flex-wrap:wrap; gap:6px; margin-top:9px; }
+.tutor-error { margin:0 22px; }
+.tutor-footer { padding:13px 22px 16px; font-size:9px; }
+.dark-theme .tutor-header { background:linear-gradient(180deg,#1d1a29,#211b30); }
+.dark-theme .tutor-chat { background:linear-gradient(180deg,#171521,#191624); }
+.dark-theme .tutor-header .icon-button:hover,.dark-theme .tutor-starters button:hover,.dark-theme .tutor-composer-actions .tutor-attach-button:not(:disabled):hover { background:#34264f; border-color:#5b4383; color:#d5c1ff; }
+.dark-theme .tutor-message-icon { background:#34264f; color:#c4b5fd; }
+.dark-theme .tutor-composer { background:#1d1a29; border-color:#39324b; }
+.dark-theme .tutor-file-chip { background:#292139; border-color:#44345f; color:#d5c1ff; }
+@keyframes tutor-message-in { from { opacity:0; transform:translateY(5px); } to { opacity:1; transform:translateY(0); } }
+@media (max-width:600px) {
+  .tutor-overlay { padding:0; }
+  .tutor-window { width:100%; border:0; border-radius:0; }
+  .tutor-header { padding:13px 14px; }
+  .tutor-settings { grid-template-columns:1fr 1fr; padding:12px 14px; gap:9px; }
+  .tutor-settings .tutor-topic { grid-column:1/-1; }
+  .tutor-chat { padding:18px 14px; }
+  .tutor-message { max-width:94%; }
+  .tutor-composer { margin:0 12px; padding:10px; }
+  .tutor-composer textarea { min-height:48px; }
+  .tutor-attach-hint { font-size:9px; }
+  .tutor-footer { padding:10px 14px 13px; }
+}
