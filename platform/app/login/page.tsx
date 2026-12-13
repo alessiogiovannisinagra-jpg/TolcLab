@@ -74,7 +74,7 @@ export default function LoginPage() {
       const response = await fetch("/api/onboarding");
       if (response.ok) {
         const result = await response.json();
-        router.push(result.profile?.onboarding_completed_at ? "/" : "/onboarding");
+        router.push(result.profile?.onboarding_completed_at && result.profile?.first_name && result.profile?.last_name && result.profile?.institution ? "/" : "/onboarding");
       } else {
         router.push("/onboarding");
       }
