@@ -1,12 +1,13 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { createClient } from "@/lib/supabase/client";
 import {
   BookOpen, Check, CheckCircle2, ExternalLink, GraduationCap,
   LoaderCircle, Plus, RefreshCw, Search, Trash2
 } from "lucide-react";
 
-type Subject = { name: string; semester?: string | null; cfu?: number | null; code?: string | null };
+type Subject = { name: string; semester?: string | null; cfu?: number | null; code?: string | null; status?: string };
 type Source = { title: string; url: string };
 type Plan = {
   institution: string;
@@ -28,6 +29,8 @@ export default function StudyPlanWorkspace() {
   const [curriculum, setCurriculum] = useState("");
   const [plan, setPlan] = useState<Plan | null>(null);
   const [selected, setSelected] = useState<string[]>([]);
+  const [statuses, setStatuses] = useState<Record<string, string>>({});
+  const [cloudReady, setCloudReady] = useState(false);
   const [customSubject, setCustomSubject] = useState("");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
@@ -35,19 +38,59 @@ export default function StudyPlanWorkspace() {
   const [hasSearched, setHasSearched] = useState(false);
 
   useEffect(() => {
-    try {
-      const raw = window.localStorage.getItem(STORAGE_KEY);
-      if (!raw) return;
-      const saved = JSON.parse(raw) as Plan & { selectedSubjects?: string[] };
-      setPlan(saved);
-      setInstitution(saved.institution ?? "");
-      setCourse(saved.course ?? "");
-      setYear(saved.year ?? "2026/2027");
-      setCurriculum(saved.curriculum ?? "");
-      setSelected(saved.selectedSubjects ?? saved.subjects.map((subject) => subject.name));
-    } catch {
-      window.localStorage.removeItem(STORAGE_KEY);
-    }
+    let active = true;
+    const restore = async () => {
+      try {
+        const raw = window.localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const saved = JSON.parse(raw) as Plan & { selectedSubjects?: string[] };
+          if (!active) return;
+          setPlan(saved);
+          setInstitution(saved.institution ?? "");
+          setCourse(saved.course ?? "");
+          setYear(saved.year ?? "2026/2027");
+          setCurriculum(saved.curriculum ?? "");
+          setSelected(saved.selectedSubjects ?? saved.subjects.map((subject) => subject.name));
+        }
+      } catch { window.localStorage.removeItem(STORAGE_KEY); }
+      try {
+        const supabase = createClient();
+        let { data: { session } } = await supabase.auth.getSession();
+        if (!session) {
+          const { data, error } = await supabase.auth.signInAnonymously();
+          if (error) throw error;
+          session = data.session;
+        }
+        if (!session || !active) return;
+        const response = await fetch("/api/study-plan/profile", { cache: "no-store" });
+        if (!response.ok) return;
+        const result = await response.json();
+        if (!result.profile?.institution || !result.subjects?.length || !active) return;
+        const restored: Plan = {
+          institution: result.profile.institution,
+          course: result.profile.course_name,
+          year: result.profile.academic_year || "2026/2027",
+          curriculum: result.profile.curriculum || "",
+          subjects: result.subjects.map((s: any) => ({ name: s.subject_name, semester: s.semester, cfu: s.cfu, code: s.subject_code, status: s.status })),
+          sources: result.profile.plan_sources || [],
+          searchQueries: [],
+          verified: Boolean(result.profile.plan_verified),
+        };
+        setPlan(restored);
+        setInstitution(restored.institution);
+        setCourse(restored.course);
+        setYear(restored.year);
+        setCurriculum(restored.curriculum);
+        setSelected(restored.subjects.map((s) => s.name));
+        setStatuses(Object.fromEntries(restored.subjects.map((s) => [s.name, s.status || "da_iniziare"])));
+        setCloudReady(true);
+        window.localStorage.setItem(STORAGE_KEY, JSON.stringify({ ...restored, selectedSubjects: restored.subjects.map((s) => s.name) }));
+      } catch (error) {
+        console.info("Profilo cloud non inizializzato:", error instanceof Error ? error.message : "non disponibile");
+      }
+    };
+    void restore();
+    return () => { active = false; };
   }, []);
 
   const findPlan = async () => {
@@ -80,6 +123,7 @@ export default function StudyPlanWorkspace() {
       };
       setPlan(nextPlan);
       setSelected(nextPlan.subjects.map((subject) => subject.name));
+      setStatuses(Object.fromEntries(nextPlan.subjects.map((subject) => [subject.name, "da_iniziare"])));
       setNotice("Piano individuato. Controlla le fonti e seleziona le materie da aggiungere.");
     } catch (caught) {
       setError(caught instanceof Error ? caught.message : "Errore durante la ricerca.");
@@ -103,16 +147,42 @@ export default function StudyPlanWorkspace() {
     setCustomSubject("");
   };
 
-  const savePlan = () => {
+  const savePlan = async () => {
     if (!plan || selected.length === 0) {
       setError("Seleziona almeno una materia prima di salvare.");
       return;
     }
-    const saved = { ...plan, selectedSubjects: selected };
-    window.localStorage.setItem(STORAGE_KEY, JSON.stringify(saved));
-    setNotice("Percorso salvato su questo dispositivo.");
+    setLoading(true);
     setError("");
-    window.dispatchEvent(new CustomEvent("tolclab-study-plan-updated"));
+    const chosen = plan.subjects.filter((subject) => selected.includes(subject.name)).map((subject) => ({ ...subject, status: statuses[subject.name] || "da_iniziare" }));
+    const saved = { ...plan, subjects: chosen, selectedSubjects: selected };
+    window.localStorage.setItem(STORAGE_KEY, JSON.stringify(saved));
+    try {
+      const supabase = createClient();
+      let { data: { session } } = await supabase.auth.getSession();
+      if (!session) {
+        const { data, error: authError } = await supabase.auth.signInAnonymously();
+        if (authError) throw authError;
+        session = data.session;
+      }
+      if (!session) throw new Error("Sessione didattica non creata.");
+      const response = await fetch("/api/study-plan/profile", {
+        method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ plan, subjects: chosen })
+      });
+      const result = await response.json().catch(() => ({}));
+      if (!response.ok) throw new Error(result.error || "Salvataggio cloud non riuscito.");
+      setCloudReady(true);
+      setNotice("Profilo didattico salvato su TolcLab e sincronizzato con il cloud.");
+      window.dispatchEvent(new CustomEvent("tolclab-study-plan-updated"));
+    } catch (caught) {
+      const message = caught instanceof Error ? caught.message : "";
+      const authDisabled = /anonymous|anonymous sign|disabled|not enabled/i.test(message);
+      setNotice("Copia locale aggiornata su questo dispositivo.");
+      setError(authDisabled
+        ? "Per attivare il salvataggio cloud senza login, abilita Anonymous Sign-Ins in Supabase Authentication → Providers. Il percorso resta salvato localmente."
+        : "Il salvataggio cloud non è ancora disponibile. Il percorso è stato conservato localmente; verifica la migrazione Supabase e la sessione didattica.");
+    } finally { setLoading(false); }
   };
 
   const clearPlan = () => {
@@ -187,6 +257,7 @@ export default function StudyPlanWorkspace() {
                 <input type="checkbox" checked={selected.includes(subject.name)} onChange={() => toggleSubject(subject.name)} />
                 <span className="study-plan-check"><Check size={13} /></span>
                 <span className="study-plan-subject-copy"><strong>{subject.name}</strong><small>{[subject.code, subject.semester, subject.cfu ? subject.cfu + " CFU" : null].filter(Boolean).join(" · ") || "Materia del piano"}</small></span>
+                {selected.includes(subject.name) && <select aria-label={"Stato di " + subject.name} value={statuses[subject.name] || "da_iniziare"} onChange={(event) => setStatuses((current) => ({ ...current, [subject.name]: event.target.value }))}><option value="da_iniziare">Da iniziare</option><option value="in_preparazione">In preparazione</option><option value="completata">Completata</option></select>}
               </label>
             ))}
           </div>
@@ -214,7 +285,7 @@ export default function StudyPlanWorkspace() {
       {plan && (
         <div className="study-plan-foot-actions">
           <button type="button" className="study-plan-danger-button" onClick={clearPlan}><Trash2 size={14} /> Rimuovi percorso salvato</button>
-          <span>Il salvataggio attuale resta su questo dispositivo; la sincronizzazione account verrà collegata con l&apos;autenticazione.</span>
+          <span>{cloudReady ? "Profilo collegato al cloud TolcLab." : "Salvataggio locale disponibile; sincronizzazione cloud in attivazione."}</span>
         </div>
       )}
     </div>
