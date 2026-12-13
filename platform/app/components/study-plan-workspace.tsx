@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { createClient } from "@/lib/supabase/client";
 import {
   BookOpen, Check, CheckCircle2, ExternalLink, GraduationCap,
@@ -36,7 +36,7 @@ export default function StudyPlanWorkspace() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
-  const [hasSearched, setHasSearched] = useState(false);
+  const [hasSearched, setHasSearched] = useState(false);\n  const [subjectQuery, setSubjectQuery] = useState("");\n  const [semesterFilter, setSemesterFilter] = useState("all");
 
   useEffect(() => {
     let active = true;
@@ -88,6 +88,28 @@ export default function StudyPlanWorkspace() {
     void restore();
     return () => { active = false; };
   }, []);
+
+  const subjectGroups = useMemo(() => {
+    const query = subjectQuery.trim().toLocaleLowerCase("it");
+    const filtered = (plan?.subjects ?? []).filter((subject) => {
+      const matchesQuery = !query || [subject.name, subject.code ?? "", subject.semester ?? ""].some((value) => value.toLocaleLowerCase("it").includes(query));
+      const semester = subject.semester?.trim() || "Semestre non specificato";
+      const matchesSemester = semesterFilter === "all" || semester === semesterFilter;
+      return matchesQuery && matchesSemester;
+    });
+    const groups = new Map<string, Subject[]>();
+    for (const subject of filtered) {
+      const key = subject.semester?.trim() || "Semestre non specificato";
+      groups.set(key, [...(groups.get(key) ?? []), subject]);
+    }
+    return [...groups.entries()].sort(([a], [b]) => {
+      if (a === "Semestre non specificato") return 1;
+      if (b === "Semestre non specificato") return -1;
+      return a.localeCompare(b, "it", { numeric: true });
+    });
+  }, [plan, subjectQuery, semesterFilter]);
+
+  const semesterOptions = useMemo(() => [...new Set((plan?.subjects ?? []).map((subject) => subject.semester?.trim() || "Semestre non specificato"))].sort((a, b) => a.localeCompare(b, "it", { numeric: true })), [plan]);
 
   const findPlan = async () => {
     setError("");
@@ -245,16 +267,28 @@ export default function StudyPlanWorkspace() {
             <span className={plan.verified ? "study-plan-status verified" : "study-plan-status"}>{plan.verified ? <CheckCircle2 size={13} /> : <Search size={13} />}{plan.verified ? "Fonti web individuate · da verificare" : "Verifica manuale necessaria"}</span>
             <span>{selected.length} di {plan.subjects.length} materie selezionate</span>
           </div>
-          <div className="study-plan-subject-list">
-            {plan.subjects.map((subject) => (
-              <label className="study-plan-subject" key={subject.name}>
-                <input type="checkbox" checked={selected.includes(subject.name)} onChange={() => toggleSubject(subject.name)} />
-                <span className="study-plan-check"><Check size={13} /></span>
-                <span className="study-plan-subject-copy"><strong>{subject.name}</strong><small>{[subject.code, subject.semester, subject.cfu ? subject.cfu + " CFU" : null].filter(Boolean).join(" · ") || "Materia del piano"}</small></span>
-                {selected.includes(subject.name) && <select aria-label={"Stato di " + subject.name} value={statuses[subject.name] || "da_iniziare"} onChange={(event) => setStatuses((current) => ({ ...current, [subject.name]: event.target.value }))}><option value="da_iniziare">Da iniziare</option><option value="in_preparazione">In preparazione</option><option value="completata">Completata</option></select>}
-              </label>
-            ))}
+          <div className="study-plan-subject-toolbar">
+            <label className="study-plan-subject-search"><Search size={15} /><input value={subjectQuery} onChange={(event) => setSubjectQuery(event.target.value)} placeholder="Cerca una materia..." aria-label="Cerca una materia" /></label>
+            <select value={semesterFilter} onChange={(event) => setSemesterFilter(event.target.value)} aria-label="Filtra per semestre">
+              <option value="all">Tutti i semestri</option>
+              {semesterOptions.map((item) => <option key={item} value={item}>{item}</option>)}
+            </select>
           </div>
+          {subjectGroups.length ? subjectGroups.map(([semester, subjects]) => (
+            <section className="study-plan-semester-group" key={semester}>
+              <div className="study-plan-semester-heading"><strong>{semester}</strong><span>{subjects.length} {subjects.length === 1 ? "materia" : "materie"}</span></div>
+              <div className="study-plan-subject-list">
+                {subjects.map((subject) => (
+                  <label className="study-plan-subject" key={subject.name}>
+                    <input type="checkbox" checked={selected.includes(subject.name)} onChange={() => toggleSubject(subject.name)} />
+                    <span className="study-plan-check"><Check size={13} /></span>
+                    <span className="study-plan-subject-copy"><strong>{subject.name}</strong><small>{[subject.code, subject.cfu ? subject.cfu + " CFU" : null].filter(Boolean).join(" · ") || "Materia del piano"}</small></span>
+                    {selected.includes(subject.name) && <select aria-label={"Stato di " + subject.name} value={statuses[subject.name] || "da_iniziare"} onChange={(event) => setStatuses((current) => ({ ...current, [subject.name]: event.target.value }))}><option value="da_iniziare">Da iniziare</option><option value="in_preparazione">In preparazione</option><option value="completata">Completata</option></select>}
+                  </label>
+                ))}
+              </div>
+            </section>
+          )) : <p className="study-plan-no-subjects">Nessuna materia corrisponde ai filtri selezionati.</p>}
           <div className="study-plan-add-subject">
             <input value={customSubject} onChange={(event) => setCustomSubject(event.target.value)} onKeyDown={(event) => { if (event.key === "Enter") addCustomSubject(); }} placeholder="Aggiungi una materia manualmente..." />
             <button type="button" onClick={addCustomSubject} disabled={!customSubject.trim()}><Plus size={15} /> Aggiungi</button>
