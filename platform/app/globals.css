@@ -716,3 +716,44 @@ button { cursor: pointer; }
 @media(max-width:600px) {
   .account-button { min-height:32px; padding:0 10px; font-size:10px; }
 }
+
+
+/* ATENA study tools */
+.tutor-tool-panel{flex:0 0 auto;max-height:42%;overflow:auto;margin:0 22px 10px;padding:14px 16px;border:1px solid var(--line);border-radius:14px;background:var(--surface);box-shadow:0 5px 18px rgba(31,20,55,.05)}
+.tutor-tool-panel-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+.tutor-tool-panel-head strong{font-size:12px;letter-spacing:-.1px}
+.tutor-tool-panel-head button{width:28px;height:28px;display:grid;place-items:center;border:1px solid var(--line);border-radius:8px;background:var(--canvas);color:var(--muted)}
+.tutor-tool-content{display:grid;gap:10px}
+.tutor-tool-label{color:var(--muted);font-size:10px;font-weight:700}
+.tutor-tool-input{width:100%;min-width:0;min-height:38px;padding:9px 11px;border:1px solid var(--line);border-radius:9px;background:var(--canvas);color:var(--ink);font:inherit;font-size:12px;outline:0}
+.tutor-tool-input:focus{border-color:#a78bfa;box-shadow:0 0 0 3px rgba(124,58,237,.08)}
+.tutor-calc-input{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:15px}
+.tutor-calc-keys{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px}
+.tutor-calc-keys button{min-height:34px;border:1px solid var(--line);border-radius:8px;background:var(--canvas);color:var(--ink);font-size:12px;font-weight:650}
+.tutor-calc-keys button:hover{border-color:#c4b5fd;background:#f6f1ff;color:#6d28d9}
+.tutor-calc-keys button.accent{background:var(--violet);border-color:var(--violet);color:#fff}
+.tutor-tool-result{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:10px 12px;border:1px solid #e8defc;border-radius:10px;background:#faf8ff}
+.tutor-tool-result span{color:var(--muted);font-size:10px}
+.tutor-tool-result strong{flex:1;color:#542c91;font-size:15px;overflow-wrap:anywhere}
+.tutor-tool-result button{border:0;background:transparent;color:#6d28d9;font-size:10px;font-weight:750}
+.tutor-tool-hint{margin:0;color:var(--muted);font-size:9px;line-height:1.5}
+.tutor-tool-error{margin:0;color:#b91c1c;font-size:10px}
+.tutor-converter-row{display:grid;grid-template-columns:1.1fr 1fr 1fr;gap:9px}
+.tutor-converter-row label{display:grid;gap:6px;color:var(--muted);font-size:10px;font-weight:700}
+.tutor-formula-library{grid-template-columns:repeat(3,minmax(0,1fr));align-items:start;gap:14px}
+.tutor-formula-library h4{margin:0 0 7px;color:var(--violet);font-size:10px;text-transform:uppercase;letter-spacing:.7px}
+.tutor-formula-library button{width:100%;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 0;border:0;border-bottom:1px solid var(--line);background:transparent;color:var(--ink);text-align:left}
+.tutor-formula-library button span{display:grid;gap:4px;min-width:0}
+.tutor-formula-library button strong{font-size:10px}
+.tutor-formula-library button small{color:var(--muted);font-size:9px;overflow-wrap:anywhere}
+.tutor-formula-library button svg{flex:0 0 auto;color:var(--violet)}
+.tutor-composer-actions .tutor-tool-toggle{width:auto;min-width:36px;padding:0 9px;border:1px solid var(--line);background:var(--surface);color:var(--muted);font-size:10px;font-weight:700}
+.tutor-composer-actions .tutor-tool-toggle:hover,.tutor-composer-actions .tutor-tool-toggle.active{border-color:#c4b5fd;background:#f3edff;color:#6d28d9}
+.dark-theme .tutor-tool-panel,.dark-theme .tutor-tool-result{background:#211e2d;border-color:var(--line)}
+.dark-theme .tutor-tool-result strong{color:#d5c1ff}
+.dark-theme .tutor-tool-result button{color:#c4b5fd}
+.dark-theme .tutor-calc-keys button,.dark-theme .tutor-tool-input,.dark-theme .tutor-tool-panel-head button{background:#171521;border-color:var(--line);color:var(--ink)}
+.dark-theme .tutor-calc-keys button.accent{background:var(--violet);color:#fff}
+.dark-theme .tutor-composer-actions .tutor-tool-toggle{background:#211e2d;border-color:var(--line);color:var(--muted)}
+.dark-theme .tutor-composer-actions .tutor-tool-toggle.active,.dark-theme .tutor-composer-actions .tutor-tool-toggle:hover{background:#34264f;border-color:#5b4383;color:#d5c1ff}
+@media(max-width:650px){.tutor-tool-panel{margin:0 10px 8px;padding:11px;max-height:38%}.tutor-formula-library{grid-template-columns:1fr 1fr}.tutor-composer-actions{gap:5px;flex-wrap:wrap}.tutor-composer-actions .tutor-tool-toggle{padding:0 8px}.tutor-composer-actions .tutor-tool-toggle span{display:none}.tutor-converter-row{grid-template-columns:1fr 1fr}.tutor-converter-row label:first-child{grid-column:1/-1}}
