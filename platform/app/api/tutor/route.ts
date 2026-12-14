@@ -38,19 +38,26 @@ export async function POST(request: Request) {
   }
 
   let totalAttachmentBytes = 0;
-  for (const message of body.messages as ChatMessage[]) {
-    if (message.attachments !== undefined && (!Array.isArray(message.attachments) || message.attachments.length > 4)) {
-      return NextResponse.json({ error: "Allegati non validi." }, { status: 400 });
-    }
+  const validMessages = (body.messages as ChatMessage[]).map((message) => {
+    const rawAttachments = Array.isArray(message.attachments) ? message.attachments : [];
+    const validAttachments = rawAttachments.filter((file) =>
+      !!file &&
+      typeof file.name === "string" &&
+      file.name.length <= 180 &&
+      typeof file.mimeType === "string" &&
+      allowedMimeTypes.has(file.mimeType) &&
+      typeof file.data === "string" &&
+      file.data.length > 0 &&
+      /^[A-Za-z0-9+/]+={0,2}$/.test(file.data)
+    );
+    return { ...message, attachments: validAttachments };
+  });
+
+  for (const message of validMessages) {
     for (const file of message.attachments || []) {
-      if (!file || typeof file.name !== "string" || file.name.length > 180 ||
-          !allowedMimeTypes.has(file.mimeType) || typeof file.data !== "string" ||
-          !/^[A-Za-z0-9+/]+={0,2}$/.test(file.data)) {
-        return NextResponse.json({ error: "Formato di allegato non valido." }, { status: 400 });
-      }
       totalAttachmentBytes += Math.floor(file.data.length * 3 / 4);
       if (totalAttachmentBytes > maxAttachmentBytes) {
-        return NextResponse.json({ error: "Gli allegati della richiesta superano il limite di 10 MB." }, { status: 413 });
+        return NextResponse.json({ error: "Gli allegati della richiesta superano il limite di 10 MB. Avvia una nuova sessione o rimuovi alcuni allegati." }, { status: 413 });
       }
     }
   }
@@ -120,7 +127,7 @@ export async function POST(request: Request) {
         },
         body: JSON.stringify({
           systemInstruction: { parts: [{ text: instructions }] },
-          contents: (body.messages as ChatMessage[]).map((m) => ({
+          contents: validMessages.map((m) => ({
             role: m.role === "assistant" ? "model" : "user",
             parts: [
               { text: m.content || (m.attachments?.length ? "Analizza gli allegati e aiutami a comprenderli." : "") },
