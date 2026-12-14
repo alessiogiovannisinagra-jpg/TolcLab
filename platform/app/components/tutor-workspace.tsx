@@ -4,7 +4,7 @@ import { memo, useEffect, useRef, useState } from "react";
 import katex from "katex";
 import "katex/dist/katex.min.css";
 import type { ChangeEvent, FormEvent, ReactNode } from "react";
-import { BrainCircuit, Send, X, Sparkles, RotateCcw, LoaderCircle, Paperclip, FileText, Image as ImageIcon, Copy, Check, Plus, ArrowDown, BookOpen, GraduationCap, Calculator, Lightbulb } from "lucide-react";
+import { BrainCircuit, Send, X, Sparkles, RotateCcw, LoaderCircle, Paperclip, FileText, Image as ImageIcon, Copy, Check, Plus, ArrowDown, BookOpen, GraduationCap, Calculator, Lightbulb, ArrowLeftRight, Sigma } from "lucide-react";
 
 type Attachment = { name: string; mimeType: string; data: string };
 type Message = { role: "user" | "assistant"; content: string; attachments?: Attachment[] };
@@ -14,6 +14,98 @@ const tutorModes: { id: TutorMode; label: string }[] = [
   { id: "practice", label: "Esercizi" },
   { id: "check", label: "Verifica" },
   { id: "review", label: "Ripasso" },
+];
+
+
+type TutorTool = "calculator" | "converter" | "formulas" | null;
+
+function calculateExpression(source: string): number {
+  const compact = source.toLowerCase().replace(/\\s+/g, "");
+  const tokens = compact.match(/(?:\\d+(?:\\.\\d*)?|\\.\\d+)|(?:[a-z]+)|[()+\\-*/^]/g) ?? [];
+  if (!compact || tokens.join("") !== compact) throw new Error("Controlla l'espressione inserita.");
+  let index = 0;
+  const peek = () => tokens[index];
+  const take = () => tokens[index++];
+  const primary = (): number => {
+    const token = take();
+    if (token === undefined) throw new Error("Espressione incompleta.");
+    if (token === "(") {
+      const value = expression();
+      if (take() !== ")") throw new Error("Manca una parentesi di chiusura.");
+      return value;
+    }
+    if (/^(?:\\d|\\.)/.test(token)) return Number(token);
+    if (token === "pi") return Math.PI;
+    if (token === "e") return Math.E;
+    const functions: Record<string, (n: number) => number> = {
+      sqrt: Math.sqrt, sin: Math.sin, cos: Math.cos, tan: Math.tan,
+      asin: Math.asin, acos: Math.acos, atan: Math.atan,
+      log: Math.log10, ln: Math.log, abs: Math.abs,
+    };
+    const fn = functions[token];
+    if (!fn) throw new Error(`Funzione o simbolo non riconosciuto: ${token}`);
+    if (take() !== "(") throw new Error(`Inserisci le parentesi dopo ${token}.`);
+    const value = expression();
+    if (take() !== ")") throw new Error("Manca una parentesi di chiusura.");
+    return fn(value);
+  };
+  const power = (): number => {
+    const left = primary();
+    if (peek() === "^") { take(); return left ** unary(); }
+    return left;
+  };
+  const unary = (): number => {
+    if (peek() === "+") { take(); return unary(); }
+    if (peek() === "-") { take(); return -unary(); }
+    return power();
+  };
+  const term = (): number => {
+    let value = unary();
+    while (peek() === "*" || peek() === "/") {
+      const op = take();
+      const right = unary();
+      value = op === "*" ? value * right : value / right;
+    }
+    return value;
+  };
+  const expression = (): number => {
+    let value = term();
+    while (peek() === "+" || peek() === "-") {
+      const op = take();
+      const right = term();
+      value = op === "+" ? value + right : value - right;
+    }
+    return value;
+  };
+  const result = expression();
+  if (index !== tokens.length) throw new Error("Controlla gli operatori e le parentesi.");
+  if (!Number.isFinite(result)) throw new Error("Il risultato non è un numero finito.");
+  return result;
+}
+
+const unitGroups: Record<string, { units: string[]; factor?: Record<string, number> }> = {
+  Lunghezza: { units: ["m", "km", "cm", "mm"], factor: { m: 1, km: 1000, cm: .01, mm: .001 } },
+  Massa: { units: ["kg", "g", "mg", "lb"], factor: { kg: 1, g: .001, mg: .000001, lb: .45359237 } },
+  Tempo: { units: ["s", "min", "h"], factor: { s: 1, min: 60, h: 3600 } },
+  Energia: { units: ["J", "kJ", "cal", "kcal", "eV"], factor: { J: 1, kJ: 1000, cal: 4.184, kcal: 4184, eV: 1.602176634e-19 } },
+  Pressione: { units: ["Pa", "kPa", "bar", "atm"], factor: { Pa: 1, kPa: 1000, bar: 100000, atm: 101325 } },
+  Temperatura: { units: ["°C", "°F", "K"] },
+};
+
+function convertUnits(value: number, category: string, from: string, to: string): number {
+  if (category === "Temperatura") {
+    const kelvin = from === "°C" ? value + 273.15 : from === "°F" ? (value - 32) * 5 / 9 + 273.15 : value;
+    return to === "°C" ? kelvin - 273.15 : to === "°F" ? (kelvin - 273.15) * 9 / 5 + 32 : kelvin;
+  }
+  const factors = unitGroups[category]?.factor;
+  if (!factors) throw new Error("Conversione non disponibile.");
+  return value * factors[from] / factors[to];
+}
+
+const formulaGroups = [
+  { title: "Matematica", items: [{ name: "Equazione di secondo grado", formula: "x = (-b ± √(b² − 4ac)) / 2a" }, { name: "Teorema di Pitagora", formula: "a² + b² = c²" }, { name: "Derivata di una potenza", formula: "d(xⁿ)/dx = n·xⁿ⁻¹" }] },
+  { title: "Fisica", items: [{ name: "Seconda legge di Newton", formula: "F = m·a" }, { name: "Energia cinetica", formula: "Eₖ = ½·m·v²" }, { name: "Legge di Ohm", formula: "V = R·I" }, { name: "Potenza elettrica", formula: "P = V·I" }] },
+  { title: "Geometria", items: [{ name: "Area del cerchio", formula: "A = π·r²" }, { name: "Circonferenza", formula: "C = 2·π·r" }, { name: "Volume del cilindro", formula: "V = π·r²·h" }] },
 ];
 
 const MAX_FILES = 4;
@@ -112,6 +204,14 @@ export default function TutorWorkspace({ onClose }: { onClose: () => void }) {
   const [attachmentBytes, setAttachmentBytes] = useState(0);
   const [loading, setLoading] = useState(false);
   const [mode, setMode] = useState<TutorMode>("learn");
+  const [activeTool, setActiveTool] = useState<TutorTool>(null);
+  const [calcInput, setCalcInput] = useState("2*(3+4)^2");
+  const [calcResult, setCalcResult] = useState<number | null>(null);
+  const [calcError, setCalcError] = useState("");
+  const [unitCategory, setUnitCategory] = useState("Lunghezza");
+  const [unitValue, setUnitValue] = useState("1");
+  const [unitFrom, setUnitFrom] = useState("m");
+  const [unitTo, setUnitTo] = useState("cm");
   const [error, setError] = useState("");
   const [copiedIndex, setCopiedIndex] = useState<number | null>(null);
   const fileInput = useRef<HTMLInputElement>(null);
@@ -198,6 +298,54 @@ export default function TutorWorkspace({ onClose }: { onClose: () => void }) {
           <span>Modalità</span>
           {tutorModes.map((item) => <button key={item.id} type="button" className={mode === item.id ? "active" : ""} onClick={() => setMode(item.id)} disabled={loading}>{item.label}</button>)}
         </div>
+
+        {activeTool && (
+          <section className="tutor-tool-panel" aria-label="Strumenti di studio">
+            <div className="tutor-tool-panel-head">
+              <strong>{activeTool === "calculator" ? "Calcolatrice scientifica" : activeTool === "converter" ? "Convertitore di unità" : "Formulario rapido"}</strong>
+              <button type="button" aria-label="Chiudi strumenti" onClick={() => setActiveTool(null)}><X size={16} /></button>
+            </div>
+            {activeTool === "calculator" && (
+              <div className="tutor-tool-content">
+                <label className="tutor-tool-label" htmlFor="tutor-calc-input">Espressione · angoli in radianti</label>
+                <input id="tutor-calc-input" className="tutor-tool-input tutor-calc-input" value={calcInput} onChange={(event) => { setCalcInput(event.target.value); setCalcError(""); }} onKeyDown={(event) => { if (event.key === "Enter") { try { setCalcResult(calculateExpression(calcInput)); setCalcError(""); } catch (error) { setCalcError(error instanceof Error ? error.message : "Espressione non valida."); } } }} />
+                <div className="tutor-calc-keys">
+                  {["7","8","9","/","4","5","6","*","1","2","3","-","0",".","(",")","+","^","π","√","C","⌫","="].map((key) => (
+                    <button type="button" key={key} className={key === "=" ? "accent" : ""} onClick={() => {
+                      if (key === "C") { setCalcInput(""); setCalcResult(null); setCalcError(""); }
+                      else if (key === "⌫") setCalcInput((value) => value.slice(0, -1));
+                      else if (key === "=") { try { setCalcResult(calculateExpression(calcInput)); setCalcError(""); } catch (error) { setCalcError(error instanceof Error ? error.message : "Espressione non valida."); } }
+                      else setCalcInput((value) => value + (key === "π" ? "pi" : key === "√" ? "sqrt(" : key));
+                    }}>{key}</button>
+                  ))}
+                </div>
+                {calcError && <p className="tutor-tool-error">{calcError}</p>}
+                {calcResult !== null && <div className="tutor-tool-result"><span>Risultato</span><strong>{Number(calcResult.toPrecision(12)).toLocaleString("it-IT", { maximumFractionDigits: 10 })}</strong><button type="button" onClick={() => setDraft((value) => value ? value + "\\nRisultato calcolatrice: " + calcResult : "Risultato calcolatrice: " + calcResult)}>Inserisci nella chat</button></div>}
+                <p className="tutor-tool-hint">Funzioni: sin(), cos(), tan(), sqrt(), log(), ln(), abs() · Costanti: pi, e</p>
+              </div>
+            )}
+            {activeTool === "converter" && (
+              <div className="tutor-tool-content">
+                <label className="tutor-tool-label">Grandezza</label>
+                <select className="tutor-tool-input" value={unitCategory} onChange={(event) => { const next = event.target.value; setUnitCategory(next); const units = unitGroups[next].units; setUnitFrom(units[0]); setUnitTo(units[1] ?? units[0]); }}>
+                  {Object.keys(unitGroups).map((category) => <option key={category}>{category}</option>)}
+                </select>
+                <div className="tutor-converter-row">
+                  <label><span>Valore</span><input className="tutor-tool-input" inputMode="decimal" value={unitValue} onChange={(event) => setUnitValue(event.target.value)} /></label>
+                  <label><span>Da</span><select className="tutor-tool-input" value={unitFrom} onChange={(event) => setUnitFrom(event.target.value)}>{unitGroups[unitCategory].units.map((unit) => <option key={unit}>{unit}</option>)}</select></label>
+                  <label><span>A</span><select className="tutor-tool-input" value={unitTo} onChange={(event) => setUnitTo(event.target.value)}>{unitGroups[unitCategory].units.map((unit) => <option key={unit}>{unit}</option>)}</select></label>
+                </div>
+                <div className="tutor-tool-result"><span>Risultato</span><strong>{unitValue.trim() !== "" && Number.isFinite(Number(unitValue)) ? convertUnits(Number(unitValue), unitCategory, unitFrom, unitTo).toLocaleString("it-IT", { maximumFractionDigits: 10 }) + " " + unitTo : "Inserisci un valore valido"}</strong><button type="button" onClick={() => setDraft((value) => value ? value + "\\nConversione: " + unitValue + " " + unitFrom + " = " + convertUnits(Number(unitValue), unitCategory, unitFrom, unitTo) + " " + unitTo : "Converti " + unitValue + " " + unitFrom + " in " + unitTo)}>Inserisci nella chat</button></div>
+              </div>
+            )}
+            {activeTool === "formulas" && (
+              <div className="tutor-tool-content tutor-formula-library">
+                {formulaGroups.map((group) => <div key={group.title}><h4>{group.title}</h4>{group.items.map((item) => <button type="button" key={item.name} onClick={() => setDraft((value) => value ? value + "\\n" + item.name + ": " + item.formula : item.name + ": " + item.formula)}><span><strong>{item.name}</strong><small>{item.formula}</small></span><Plus size={15} /></button>)}</div>)}
+              </div>
+            )}
+          </section>
+        )}
+
         <div className="tutor-chat" aria-live="polite">
           {messages.length === 1 && (
             <div className="tutor-welcome">
@@ -228,6 +376,9 @@ export default function TutorWorkspace({ onClose }: { onClose: () => void }) {
           <textarea value={draft} onChange={(e) => setDraft(e.target.value)} placeholder="Scrivi qui la tua domanda…" rows={2} disabled={loading} onKeyDown={(e) => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); void sendMessage(draft); } }} />
           <div className="tutor-composer-actions">
             <input ref={fileInput} type="file" accept="image/jpeg,image/png,image/webp,image/gif,application/pdf" multiple hidden onChange={handleFiles} />
+            <button type="button" className={`tutor-tool-toggle ${activeTool === "calculator" ? "active" : ""}`} title="Calcolatrice scientifica" aria-label="Apri calcolatrice scientifica" onClick={() => setActiveTool(activeTool === "calculator" ? null : "calculator")}><Calculator size={16} /><span>Calcolatrice</span></button>
+            <button type="button" className={`tutor-tool-toggle ${activeTool === "converter" ? "active" : ""}`} title="Convertitore di unità" aria-label="Apri convertitore di unità" onClick={() => setActiveTool(activeTool === "converter" ? null : "converter")}><ArrowLeftRight size={16} /><span>Unità</span></button>
+            <button type="button" className={`tutor-tool-toggle ${activeTool === "formulas" ? "active" : ""}`} title="Formulario" aria-label="Apri formulario" onClick={() => setActiveTool(activeTool === "formulas" ? null : "formulas")}><Sigma size={16} /><span>Formule</span></button>
             <button type="button" className="tutor-attach-button" aria-label="Allega file o foto" title="Allega file o foto" disabled={loading || attachments.length >= MAX_FILES} onClick={() => fileInput.current?.click()}><Paperclip size={17} /><span>Allega file</span></button>
             <span className="tutor-attach-hint"><ImageIcon size={13} /> Foto o PDF · max 10 MB</span>
             <span className="tutor-enter-hint">Invio per spedire · ⇧ Invio per andare a capo</span>
