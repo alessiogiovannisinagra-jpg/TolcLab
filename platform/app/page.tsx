@@ -146,6 +146,7 @@ export default function DashboardPage() {
         </nav>
         <div className="nav-label" style={{ marginTop: 27 }}>PERSONALE</div>
         <nav className="nav-list">
+          <button className="nav-item" onClick={() => router.push("/organizza")}><CalendarDays />Organizza studio</button>
           <button className={`nav-item ${active === "Impostazioni" ? "active" : ""}`} onClick={() => changeSection("Impostazioni")}><Settings2 />Impostazioni</button>
           <button className="nav-item" onClick={() => router.push("/atena")}><BrainCircuit />ATENA</button>
         </nav>
@@ -193,6 +194,7 @@ export default function DashboardPage() {
         {mobileNavOpen && (
           <div className="mobile-nav">
             {navigation.map(({ label, icon: Icon }) => <button key={label} className={`nav-item ${active === label ? "active" : ""}`} onClick={() => changeSection(label)}><Icon />{label}</button>)}
+            <button className="nav-item" onClick={() => router.push("/organizza")}><CalendarDays />Organizza studio</button>
             <button className={`nav-item ${active === "Impostazioni" ? "active" : ""}`} onClick={() => changeSection("Impostazioni")}><Settings2 />Impostazioni</button>
           </div>
         )}

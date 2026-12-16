@@ -73,7 +73,11 @@ export async function POST(request: Request) {
       const { data: subjects } = await supabase.from("learning_profile_subjects")
         .select("subject_name, semester, cfu, status")
         .eq("user_id", user.id).order("subject_name").limit(80);
-      if (profile || subjects?.length) {
+      const { data: studyItems } = await supabase.from("study_tools_items")
+        .select("item_type,title,content,due_at,status,created_at")
+        .eq("user_id", user.id).neq("status", "archived")
+        .order("created_at", { ascending: false }).limit(40);
+      if (profile || subjects?.length || studyItems?.length) {
         learningContext = [
           "PROFILO DIDATTICO PERSISTENTE DELLO STUDENTE (usa queste informazioni solo quando pertinenti):",
           profile?.institution ? "Istituzione: " + profile.institution : "",
@@ -81,7 +85,12 @@ export async function POST(request: Request) {
           profile?.academic_year ? "Anno accademico: " + profile.academic_year : "",
           profile?.curriculum ? "Curriculum: " + profile.curriculum : "",
           subjects?.length ? "Materie nel percorso: " + subjects.map((s) => s.subject_name + (s.status ? " [" + s.status + "]" : "") + (s.cfu ? " (" + s.cfu + " CFU)" : "")).join("; ") : "",
-          "Non presumere che ogni domanda riguardi il corso di studi. Usa il profilo per contestualizzare soltanto quando lo studente parla di quelle materie o del proprio percorso."
+          studyItems?.some((item) => item.item_type === "agenda") ? "Impegni in agenda: " + studyItems.filter((item) => item.item_type === "agenda").slice(0, 8).map((item) => item.title + (item.due_at ? " (" + new Date(item.due_at).toLocaleString("it-IT") + ")" : "")).join("; ") : "",
+          studyItems?.some((item) => item.item_type === "goal") ? "Obiettivi di studio: " + studyItems.filter((item) => item.item_type === "goal").slice(0, 8).map((item) => item.title + (item.status === "completed" ? " [completato]" : " [in corso]")).join("; ") : "",
+          studyItems?.some((item) => item.item_type === "exam") ? "Esami registrati: " + studyItems.filter((item) => item.item_type === "exam").slice(0, 8).map((item) => item.title + (item.content?.grade ? " [voto " + item.content.grade + "/30]" : "")).join("; ") : "",
+          studyItems?.some((item) => item.item_type === "note") ? "Quaderni/appunti disponibili: " + studyItems.filter((item) => item.item_type === "note").slice(0, 8).map((item) => item.title).join("; ") : "",
+          studyItems?.some((item) => item.item_type === "session") ? "Sessioni di studio registrate: " + studyItems.filter((item) => item.item_type === "session").length : "",
+          "Usa questi dati personali solo quando sono pertinenti alla richiesta. Non inventare progressi, voti o scadenze e non presumere che una materia sia stata studiata solo perché compare nel piano."
         ].filter(Boolean).join("\\n");
       }
     }
