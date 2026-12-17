@@ -8,7 +8,7 @@ type EventItem = { id: string; event_type: string; title: string; created_at: st
 
 export default function ProgressWorkspace() {
   const [subjects, setSubjects] = useState<Subject[]>([]);
-  const [activity, setActivity] = useState<EventItem[]>([]);
+  const [activity, setActivity] = useState<EventItem[]>([]);\n  const [studyMinutes, setStudyMinutes] = useState(0);
   const [institution, setInstitution] = useState("");
   const [course, setCourse] = useState("");
   const [loading, setLoading] = useState(true);
@@ -21,7 +21,7 @@ export default function ProgressWorkspace() {
       if (!response.ok) throw new Error(result.error || "Non è stato possibile caricare i progressi.");
       if (!active) return;
       setSubjects((result.subjects ?? []) as Subject[]);
-      setActivity((result.activity ?? []) as EventItem[]);
+      setActivity((result.activity ?? []) as EventItem[]);\n      setStudyMinutes(Number(result.studyMinutes) || 0);
       setInstitution(result.profile?.institution ?? "");
       setCourse(result.profile?.course_name ?? "");
     }).catch((caught) => { if (active) setError(caught instanceof Error ? caught.message : "Progressi non disponibili."); })
