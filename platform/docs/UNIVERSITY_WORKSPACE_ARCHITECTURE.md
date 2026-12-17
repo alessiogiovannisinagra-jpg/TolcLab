@@ -93,6 +93,14 @@ Current production Supabase project TolcLab-Production is healthy. Audited publi
 
 RLS is enabled on all six listed tables. study_tools_items currently supports generic item types (agenda, goal, flashcard, note, exam, session). learning_activity_events records tutor messages, study sessions, saved resources, and subject status changes. Existing migration history includes learning profile, learning path, and study tools workspace migrations.
 
+## Implemented in this first UI pass
+
+- Primary navigation consolidated to Home, Il mio percorso, and Area Studio; account/settings and ATENA remain accessible.
+- Biblioteca materials and practice are now nested inside Area Studio rather than separate primary destinations. Their current feature limitations remain visible and are not represented as working features.
+- Added a dedicated Quaderno workspace using the authenticated study-tools API: list/search notes, create, edit, delete, associate a subject, and use the browser print dialog to save/export the selected note as PDF.
+- Existing notes remain in study_tools_items and are read by the new Quaderno; no destructive migration was performed.
+- Added a modular tools catalogue. Tools marked "Da sviluppare" are intentionally labelled as not yet available.
+
 ## Delivery sequence
 
 1. Foundation and safe consolidation: map all current routes, APIs, schemas, legacy simulation assets, and data ownership; define redirect/compatibility behaviour before removing navigation items.
