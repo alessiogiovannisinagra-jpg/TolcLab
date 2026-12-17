@@ -213,7 +213,7 @@ export default function DashboardPage() {
               </div>
               <div className="section-head"><h3>Accesso rapido</h3><span className="subtle-note">I tuoi strumenti</span></div>
               <section className="quick-grid">{quickLinks.map(({ title, description, icon: Icon, section }) => <button className="quick-card" key={title} onClick={() => changeSection(section)}><div className="quick-icon"><Icon /></div><strong>{title}</strong><span>{description}</span></button>)}</section>
-              <div className="section-head"><h3>Attività recenti</h3><button onClick={() => changeSection("Area Studio")}>Visualizza progressi <ArrowRight size={12} style={{ display: "inline", marginLeft: 3 }} /></button></div>
+              <div className="section-head"><h3>Attività recenti</h3><button onClick={() => changeSection("Area Studio")}>Apri Area Studio <ArrowRight size={12} style={{ display: "inline", marginLeft: 3 }} /></button></div>
               <section className="panel"><div className="empty-state"><div className="empty-icon"><Activity /></div><strong>Ancora nessuna attività</strong><p>Le tue sessioni e i tuoi risultati appariranno qui.</p></div></section>
             </>
           ) : active === "Area Studio" ? (
