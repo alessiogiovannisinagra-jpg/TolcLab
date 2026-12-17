@@ -1,6 +1,11 @@
 name: TolcLab platform check
 
 on:
+  push:
+    branches: [feat/university-workspace-architecture]
+    paths:
+      - "platform/**"
+      - ".github/workflows/tolclab-platform-check.yml"
   pull_request:
     branches: [main]
     paths:
