@@ -4,24 +4,18 @@ import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/client";
-import LibraryWorkspace from "./components/library-workspace";
-import PracticeWorkspace from "./components/practice-workspace";
-import ProgressWorkspace from "./components/progress-workspace";
+import AreaStudioWorkspace from "./components/area-studio-workspace";
 import StudyPlanWorkspace from "./components/study-plan-workspace";
 import StudyToolsWorkspace from "./components/study-tools-workspace";
 import {
   Activity, ArrowRight, Bell, BookMarked, BookOpen, BrainCircuit, CalendarDays,
-  CheckCircle2, Clock3, FileText, GraduationCap, LayoutDashboard, Library,
-  Menu, Moon, Search, Settings2, Sparkles, Sun, Target, TrendingUp, X, Route, UserRound
+  FileText, GraduationCap, LayoutDashboard, Menu, Moon, Search, Settings2, Sparkles, Sun, X, Route, UserRound
 } from "lucide-react";
 
 const navigation = [
-  { label: "Overview", icon: LayoutDashboard },
+  { label: "Home", icon: LayoutDashboard },
   { label: "Il mio percorso", icon: Route },
-  { label: "Biblioteca", icon: Library },
   { label: "Area Studio", icon: BookOpen },
-  { label: "Esercitati", icon: Target },
-  { label: "Progressi", icon: TrendingUp },
 ];
 
 const sectionContent: Record<string, { eyebrow: string; title: string; description: string; cards: { title: string; description: string; icon: typeof Library }[] }> = {
@@ -87,15 +81,12 @@ const learningGoalDescriptions: Record<string, string> = {
 };
 
 const quickLinks = [
-  { title: "Il mio percorso", description: "Collega il tuo piano di studi", icon: Route, section: "Il mio percorso" },
-  { title: "Biblioteca", description: "Esplora le risorse didattiche", icon: Library, section: "Biblioteca" },
-  { title: "Area Studio", description: "Organizza il tuo apprendimento", icon: BookOpen, section: "Area Studio" },
-  { title: "Esercitazioni", description: "Mettiti alla prova", icon: Target, section: "Esercitati" },
-  { title: "I tuoi progressi", description: "Monitora il tuo percorso", icon: Activity, section: "Progressi" },
+  { title: "Il mio percorso", description: "Consulta la tua carriera", icon: Route, section: "Il mio percorso" },
+  { title: "Area Studio", description: "Apri il tuo ambiente di studio", icon: BookOpen, section: "Area Studio" },
 ];
 
 export default function DashboardPage() {
-  const [active, setActive] = useState("Overview");
+  const [active, setActive] = useState("Home");
   const router = useRouter();
   const [search, setSearch] = useState("");
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
@@ -154,7 +145,7 @@ export default function DashboardPage() {
           <div className="plan-card">
             <p>Il tuo spazio di apprendimento</p>
             <span>Organizza lo studio, raccogli le risorse e costruisci il tuo percorso.</span>
-            <button className="plan-link" onClick={() => changeSection("Biblioteca")}>Esplora TolcLab <ArrowRight size={12} style={{ display: "inline", marginLeft: 5 }} /></button>
+            <button className="plan-link" onClick={() => changeSection("Area Studio")}>Esplora TolcLab <ArrowRight size={12} style={{ display: "inline", marginLeft: 5 }} /></button>
           </div>
         </div>
       </aside>
@@ -201,9 +192,7 @@ export default function DashboardPage() {
         <div className="content">
           {active === "Il mio percorso" ? (
             <StudyPlanWorkspace />
-          ) : active === "Biblioteca" ? (
-            <LibraryWorkspace />
-          ) : active === "Overview" ? (
+          ) : active === "Home" ? (
             <>
               <div className="page-heading">
                 <div><div className="eyebrow">IL TUO LEARNING SPACE</div><h1>Bentornato su TolcLab</h1><p>{learningGoal ? `Il tuo obiettivo: ${learningGoalDescriptions[learningGoal] ?? "continuare il tuo percorso"}.` : "Il tuo spazio per imparare, organizzare e migliorare."}</p>{learningSubjects.length > 0 && <div className="dashboard-subject-tags">{learningSubjects.slice(0,5).map((subject) => <span key={subject}>{subject}</span>)}{learningSubjects.length > 5 && <span>+{learningSubjects.length - 5}</span>}</div>}</div>
@@ -220,19 +209,15 @@ export default function DashboardPage() {
               </section>
               <div className="two-columns">
                 <section><div className="section-head"><h3>I miei percorsi</h3><button onClick={() => changeSection("Il mio percorso")}>Gestisci percorso <ArrowRight size={12} style={{ display: "inline", marginLeft: 3 }} /></button></div><div className="panel"><div className="empty-state"><div className="empty-icon"><BookMarked /></div><strong>Il tuo percorso inizia qui</strong><p>Importa il tuo piano di studi e organizza le materie da qui.</p></div></div></section>
-                <section><div className="section-head"><h3>Continua ad apprendere</h3><button onClick={() => changeSection("Studia")}>Apri Studio <ArrowRight size={12} style={{ display: "inline", marginLeft: 3 }} /></button></div><div className="panel"><div className="empty-state"><div className="empty-icon"><FileText /></div><strong>Nessuna attività recente</strong><p>Le risorse aperte compariranno qui.</p></div></div></section>
+                <section><div className="section-head"><h3>Continua ad apprendere</h3><button onClick={() => changeSection("Area Studio")}>Apri Studio <ArrowRight size={12} style={{ display: "inline", marginLeft: 3 }} /></button></div><div className="panel"><div className="empty-state"><div className="empty-icon"><FileText /></div><strong>Nessuna attività recente</strong><p>Le risorse aperte compariranno qui.</p></div></div></section>
               </div>
               <div className="section-head"><h3>Accesso rapido</h3><span className="subtle-note">I tuoi strumenti</span></div>
               <section className="quick-grid">{quickLinks.map(({ title, description, icon: Icon, section }) => <button className="quick-card" key={title} onClick={() => changeSection(section)}><div className="quick-icon"><Icon /></div><strong>{title}</strong><span>{description}</span></button>)}</section>
-              <div className="section-head"><h3>Attività recenti</h3><button onClick={() => changeSection("Progressi")}>Visualizza progressi <ArrowRight size={12} style={{ display: "inline", marginLeft: 3 }} /></button></div>
+              <div className="section-head"><h3>Attività recenti</h3><button onClick={() => changeSection("Area Studio")}>Visualizza progressi <ArrowRight size={12} style={{ display: "inline", marginLeft: 3 }} /></button></div>
               <section className="panel"><div className="empty-state"><div className="empty-icon"><Activity /></div><strong>Ancora nessuna attività</strong><p>Le tue sessioni e i tuoi risultati appariranno qui.</p></div></section>
             </>
           ) : active === "Area Studio" ? (
-            <StudyToolsWorkspace />
-          ) : active === "Esercitati" ? (
-            <PracticeWorkspace />
-          ) : active === "Progressi" ? (
-            <ProgressWorkspace />
+            <AreaStudioWorkspace />
           ) : section ? (
             <>
               <div className="page-heading"><div><div className="eyebrow">{section.eyebrow}</div><h1>{section.title}</h1><p>{section.description}</p></div><div className="date-chip">TolcLab Workspace</div></div>
