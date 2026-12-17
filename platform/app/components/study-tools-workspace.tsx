@@ -105,6 +105,6 @@ export default function StudyToolsWorkspace() {
         <div className="study-tools-item-actions">{item.item_type !== "session" && <button type="button" onClick={() => void updateStatus(item, item.status === "completed" ? "active" : "completed")} aria-label={item.status === "completed" ? "Riapri" : "Completa"} title={item.status === "completed" ? "Riapri" : "Completa"}><Check size={15} /></button>}<button type="button" onClick={() => void remove(item.id)} aria-label="Elimina" title="Elimina"><Trash2 size={15} /></button></div>
       </article>)}</div> : <div className="study-tools-empty"><div><BookOpen size={22} /></div><strong>Il tuo spazio è pronto</strong><p>Aggiungi il primo elemento: verrà salvato nel tuo account e ritrovato anche da altri dispositivi.</p></div>}
     </section>
-    <p className="study-tools-footnote"><Sparkles size={13} /> La sezione “Da ripassare” raccoglie gli argomenti che segnali come difficili. L'analisi automatica degli errori arriverà quando saranno collegati i risultati dettagliati delle esercitazioni.</p>
+    <p className="study-tools-footnote"><Sparkles size={13} /> La sezione “Da ripassare” raccoglie gli argomenti che segnali come difficili. L&apos;analisi automatica degli errori arriverà quando saranno collegati i risultati dettagliati delle esercitazioni.</p>
   </div>;
 }
