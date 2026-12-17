@@ -6,10 +6,10 @@ import Link from "next/link";
 import { createClient } from "@/lib/supabase/client";
 import AreaStudioWorkspace from "./components/area-studio-workspace";
 import StudyPlanWorkspace from "./components/study-plan-workspace";
-import StudyToolsWorkspace from "./components/study-tools-workspace";
 import {
   Activity, ArrowRight, Bell, BookMarked, BookOpen, BrainCircuit, CalendarDays,
-  FileText, GraduationCap, LayoutDashboard, Menu, Moon, Search, Settings2, Sparkles, Sun, X, Route, UserRound
+  CheckCircle2, Clock3, FileText, GraduationCap, LayoutDashboard, Library,
+  Menu, Moon, Search, Settings2, Sparkles, Sun, Target, TrendingUp, X, Route, UserRound
 } from "lucide-react";
 
 const navigation = [
