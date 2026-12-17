@@ -994,3 +994,6 @@ button { cursor: pointer; }
 .study-tools-footnote{display:flex;gap:8px;align-items:flex-start;color:var(--muted);font-size:11px;line-height:1.6;margin:0 2px 20px}
 .study-tools-footnote svg{flex:0 0 auto;margin-top:2px;color:#8b5cf6}
 @media(max-width:650px){.study-tools-overview{gap:8px}.study-tools-overview article{padding:13px 11px}.study-tools-overview span{font-size:10px}.study-tools-overview strong{font-size:22px}.study-tools-overview small{font-size:10px}.study-tools-panel{padding:15px}.study-tools-form{grid-template-columns:1fr}.study-tools-wide{grid-column:auto}.study-tools-tabs button{padding:9px 11px}}
+
+.progress-summary-grid{grid-template-columns:repeat(4,minmax(0,1fr))}
+@media(max-width:900px){.progress-summary-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
