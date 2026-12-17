@@ -4,7 +4,7 @@ import { useEffect, useMemo, useState } from "react";
 import { Activity, BookOpen, CheckCircle2, Clock3, GraduationCap, LoaderCircle, TrendingUp } from "lucide-react";
 
 type Subject = { subject_name: string; semester: string | null; cfu: number | null; status: string };
-type EventItem = { id: string; event_type: string; title: string; created_at: string };
+type EventItem = { id: string; event_type: string; title: string; created_at: string; metadata?: { minutes?: number } };
 
 export default function ProgressWorkspace() {
   const [subjects, setSubjects] = useState<Subject[]>([]);
@@ -34,7 +34,7 @@ export default function ProgressWorkspace() {
     active: subjects.filter((item) => item.status === "in_preparazione").length,
     todo: subjects.filter((item) => item.status !== "completata" && item.status !== "in_preparazione").length,
   }), [subjects]);
-  const percent = subjects.length ? Math.round((counts.completed / subjects.length) * 100) : 0;
+  const percent = subjects.length ? Math.round((counts.completed / subjects.length) * 100) : 0;\n  const studyMinutes = activity.filter((item) => item.event_type === "study_session").reduce((total, item) => total + (Number(item.metadata?.minutes) || 0), 0);\n  const studyHours = Math.floor(studyMinutes / 60);\n  const remainingMinutes = studyMinutes % 60;
 
   return (
     <div className="progress-workspace">
@@ -45,7 +45,7 @@ export default function ProgressWorkspace() {
         <section className="progress-summary-grid">
           <article className="progress-summary-card"><span>Materie completate</span><strong>{counts.completed}</strong><small>Su {subjects.length} materie salvate</small></article>
           <article className="progress-summary-card"><span>In preparazione</span><strong>{counts.active}</strong><small>Attività di studio in corso</small></article>
-          <article className="progress-summary-card"><span>Da iniziare</span><strong>{counts.todo}</strong><small>Materie nel tuo percorso</small></article>
+          <article className="progress-summary-card"><span>Da iniziare</span><strong>{counts.todo}</strong><small>Materie nel tuo percorso</small></article>\n          <article className="progress-summary-card"><span>Tempo di studio</span><strong>{studyHours > 0 ? studyHours + "h" : studyMinutes + "m"}</strong><small>{studyHours > 0 ? remainingMinutes + " min registrati" : "Tempo registrato"}</small></article>
         </section>
         <section className="progress-main-card panel">
           <div className="progress-card-heading"><div><span className="library-empty-label">AVANZAMENTO DEL PIANO</span><h2>Il tuo percorso</h2></div><strong>{percent}%</strong></div>
