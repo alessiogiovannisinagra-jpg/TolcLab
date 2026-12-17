@@ -8,6 +8,7 @@ import LibraryWorkspace from "./components/library-workspace";
 import PracticeWorkspace from "./components/practice-workspace";
 import ProgressWorkspace from "./components/progress-workspace";
 import StudyPlanWorkspace from "./components/study-plan-workspace";
+import StudyToolsWorkspace from "./components/study-tools-workspace";
 import {
   Activity, ArrowRight, Bell, BookMarked, BookOpen, BrainCircuit, CalendarDays,
   CheckCircle2, Clock3, FileText, GraduationCap, LayoutDashboard, Library,
@@ -18,7 +19,7 @@ const navigation = [
   { label: "Overview", icon: LayoutDashboard },
   { label: "Il mio percorso", icon: Route },
   { label: "Biblioteca", icon: Library },
-  { label: "Studia", icon: BookOpen },
+  { label: "Area Studio", icon: BookOpen },
   { label: "Esercitati", icon: Target },
   { label: "Progressi", icon: TrendingUp },
 ];
@@ -34,7 +35,7 @@ const sectionContent: Record<string, { eyebrow: string; title: string; descripti
       { title: "Esplora con AI", description: "Scopri risorse e approfondimenti con l'assistente.", icon: BrainCircuit },
     ],
   },
-  Studia: {
+  "Area Studio": {
     eyebrow: "LEARNING WORKSPACE",
     title: "Il tuo spazio Studio",
     description: "Un ambiente per leggere, prendere appunti e approfondire i concetti.",
@@ -88,7 +89,7 @@ const learningGoalDescriptions: Record<string, string> = {
 const quickLinks = [
   { title: "Il mio percorso", description: "Collega il tuo piano di studi", icon: Route, section: "Il mio percorso" },
   { title: "Biblioteca", description: "Esplora le risorse didattiche", icon: Library, section: "Biblioteca" },
-  { title: "Area Studio", description: "Organizza il tuo apprendimento", icon: BookOpen, section: "Studia" },
+  { title: "Area Studio", description: "Organizza il tuo apprendimento", icon: BookOpen, section: "Area Studio" },
   { title: "Esercitazioni", description: "Mettiti alla prova", icon: Target, section: "Esercitati" },
   { title: "I tuoi progressi", description: "Monitora il tuo percorso", icon: Activity, section: "Progressi" },
 ];
@@ -226,6 +227,8 @@ export default function DashboardPage() {
               <div className="section-head"><h3>Attività recenti</h3><button onClick={() => changeSection("Progressi")}>Visualizza progressi <ArrowRight size={12} style={{ display: "inline", marginLeft: 3 }} /></button></div>
               <section className="panel"><div className="empty-state"><div className="empty-icon"><Activity /></div><strong>Ancora nessuna attività</strong><p>Le tue sessioni e i tuoi risultati appariranno qui.</p></div></section>
             </>
+          ) : active === "Area Studio" ? (
+            <StudyToolsWorkspace />
           ) : active === "Esercitati" ? (
             <PracticeWorkspace />
           ) : active === "Progressi" ? (
