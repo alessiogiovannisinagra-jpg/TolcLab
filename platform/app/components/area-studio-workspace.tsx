@@ -3,13 +3,15 @@
 import { useState } from "react";
 import { BookOpen, Bookmark, BrainCircuit, CalendarDays, Calculator, ChevronRight, ClipboardCheck, NotebookPen, Sparkles } from "lucide-react";
 import StudyToolsWorkspace from "./study-tools-workspace";
+import NotebookWorkspace from "./notebook-workspace";
 import LibraryWorkspace from "./library-workspace";
 import PracticeWorkspace from "./practice-workspace";
 
-type WorkspaceTab = "overview" | "materials" | "practice" | "tools";
+type WorkspaceTab = "overview" | "notebook" | "materials" | "practice" | "tools";
 
 const tabs: { id: WorkspaceTab; label: string; icon: typeof BookOpen; description: string }[] = [
-  { id: "overview", label: "Panoramica", icon: BookOpen, description: "Le tue attività e gli strumenti di studio." },
+  { id: "overview", label: "Organizzazione", icon: BookOpen, description: "Le tue attività e gli strumenti di studio." },
+  { id: "notebook", label: "Quaderno", icon: NotebookPen, description: "Appunti personali e PDF." },
   { id: "materials", label: "Materiali", icon: Bookmark, description: "Risorse personali e materiali didattici." },
   { id: "practice", label: "Esercizi e simulazioni", icon: ClipboardCheck, description: "La pratica integrata nel percorso di apprendimento." },
   { id: "tools", label: "Strumenti", icon: Calculator, description: "Strumenti utili per diverse discipline universitarie." },
@@ -36,6 +38,7 @@ export default function AreaStudioWorkspace() {
         ))}
       </nav>
       {tab === "overview" && <StudyToolsWorkspace />}
+      {tab === "notebook" && <NotebookWorkspace />}
       {tab === "materials" && <LibraryWorkspace />}
       {tab === "practice" && <PracticeWorkspace />}
       {tab === "tools" && (
