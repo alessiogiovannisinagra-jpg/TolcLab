@@ -28,10 +28,6 @@ export default function AreaStudioWorkspace() {
 
   return (
     <div className="area-studio-workspace">
-      <div className="page-heading">
-        <div><div className="eyebrow">UNIVERSITY WORKSPACE</div><h1>Area Studio</h1><p>Un unico ambiente per apprendere, esercitarti e organizzare il tuo lavoro universitario.</p></div>
-        <div className="date-chip"><BookOpen size={14} /> Il tuo spazio di studio</div>
-      </div>
       <nav className="area-studio-nav" aria-label="Aree dell'ambiente di studio">
         {tabs.map(({ id, label, icon: Icon }) => (
           <button key={id} type="button" className={tab === id ? "active" : ""} onClick={() => setTab(id)}>
@@ -44,6 +40,7 @@ export default function AreaStudioWorkspace() {
       {tab === "practice" && <PracticeWorkspace />}
       {tab === "tools" && (
         <section className="area-studio-tools">
+          <div className="page-heading"><div><div className="eyebrow">STUDY TOOLKIT</div><h1>Strumenti</h1><p>Un insieme di strumenti universali e specialistici, da attivare con funzionalità reali.</p></div></div>
           <div className="section-head"><h3>Strumenti per lo studio</h3><span className="subtle-note">Catalogo modulare</span></div>
           <p className="area-studio-tools-intro">Gli strumenti saranno universali quando utili a tutti e specialistici quando richiesti dalla disciplina. Mostreremo come disponibili soltanto le funzioni realmente operative.</p>
           <div className="area-studio-tool-grid">
