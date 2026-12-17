@@ -1038,7 +1038,7 @@ button { cursor: pointer; }
 .notebook-subject input,.notebook-title-input,.notebook-body-input{width:100%;border:1px solid var(--line);border-radius:9px;background:var(--canvas);color:var(--ink);outline:0}
 .notebook-subject input{padding:9px 10px;font-size:11px}
 .notebook-title-input{padding:10px 11px;border:0;background:transparent;font-size:22px;font-weight:750;letter-spacing:-.6px}
-.notebook-body-input{flex:1;min-height:330px;padding:14px;resize:vertical;font:13px/1.75 inherit}
+.notebook-body-input{flex:1;min-height:330px;padding:14px;resize:vertical;font-family:inherit;font-size:13px;line-height:1.75}
 .notebook-editor-footer{padding-top:12px;border-top:1px solid var(--line)}
 .notebook-editor-footer span{color:var(--muted);font-size:10px}
 .notebook-editor-footer button,.notebook-welcome button{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:37px;padding:0 13px;border:0;border-radius:9px;background:var(--violet);color:white;font-size:10px;font-weight:750}
