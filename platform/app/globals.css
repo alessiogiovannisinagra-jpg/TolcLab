@@ -1013,3 +1013,45 @@ button { cursor: pointer; }
 .area-studio-tool-card p{margin:5px 0 0;color:var(--muted);font-size:11px;line-height:1.55}
 .area-studio-tool-card>span{grid-column:2;color:var(--muted);font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:.05em}
 @media(max-width:650px){.area-studio-tool-grid{grid-template-columns:1fr}.area-studio-nav button{padding:0 11px}}
+
+
+/* Personal notebook workspace */
+.notebook-workspace{display:grid;gap:16px}
+.notebook-layout{display:grid;grid-template-columns:260px minmax(0,1fr);gap:13px;min-height:570px}
+.notebook-sidebar,.notebook-editor{min-width:0;border:1px solid var(--line);border-radius:14px;background:var(--surface)}
+.notebook-sidebar{display:flex;flex-direction:column;gap:10px;padding:13px}
+.notebook-sidebar-head,.notebook-editor-toolbar,.notebook-editor-footer{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.notebook-sidebar-head strong{font-size:12px}
+.notebook-sidebar-head button,.notebook-editor-toolbar button{display:inline-flex;align-items:center;gap:6px;min-height:32px;padding:0 9px;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--ink);font-size:10px;font-weight:700}
+.notebook-search{display:flex;align-items:center;gap:7px;padding:9px;border:1px solid var(--line);border-radius:8px;color:var(--muted)}
+.notebook-search input{width:100%;min-width:0;border:0;outline:0;background:transparent;color:var(--ink);font-size:11px}
+.notebook-note-link{display:grid;gap:4px;padding:10px;border:0;border-radius:8px;background:transparent;color:var(--ink);text-align:left;cursor:pointer}
+.notebook-note-link.active,.notebook-note-link:hover{background:var(--canvas)}
+.notebook-note-link strong{font-size:11px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.notebook-note-link small,.notebook-empty-list{color:var(--muted);font-size:9px}
+.notebook-editor{display:flex;flex-direction:column;padding:18px;gap:14px}
+.notebook-editor-toolbar{padding-bottom:12px;border-bottom:1px solid var(--line)}
+.notebook-editor-toolbar>span{color:var(--muted);font-size:10px}
+.notebook-editor-toolbar>div{display:flex;gap:6px}
+.notebook-editor-toolbar .notebook-delete{color:#b91c1c}
+.notebook-subject{display:grid;gap:6px;color:var(--muted);font-size:10px;font-weight:700}
+.notebook-subject input,.notebook-title-input,.notebook-body-input{width:100%;border:1px solid var(--line);border-radius:9px;background:var(--canvas);color:var(--ink);outline:0}
+.notebook-subject input{padding:9px 10px;font-size:11px}
+.notebook-title-input{padding:10px 11px;border:0;background:transparent;font-size:22px;font-weight:750;letter-spacing:-.6px}
+.notebook-body-input{flex:1;min-height:330px;padding:14px;resize:vertical;font:13px/1.75 inherit}
+.notebook-editor-footer{padding-top:12px;border-top:1px solid var(--line)}
+.notebook-editor-footer span{color:var(--muted);font-size:10px}
+.notebook-editor-footer button,.notebook-welcome button{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:37px;padding:0 13px;border:0;border-radius:9px;background:var(--violet);color:white;font-size:10px;font-weight:750}
+.notebook-welcome{display:grid;justify-items:center;align-content:center;gap:12px;min-height:470px;text-align:center;color:var(--muted)}
+.notebook-welcome strong{color:var(--ink);font-size:14px}
+.notebook-welcome p{max-width:390px;margin:0;font-size:11px;line-height:1.6}
+@media(max-width:760px){.notebook-layout{grid-template-columns:1fr}.notebook-sidebar{max-height:220px;overflow:auto}.notebook-body-input{min-height:260px}}
+@media print{
+  body *{visibility:hidden!important}
+  .notebook-editor,.notebook-editor *{visibility:visible!important}
+  .notebook-editor{position:absolute;inset:0;border:0;padding:0;overflow:visible}
+  .notebook-editor-toolbar button,.notebook-editor-footer,.notebook-subject input,.notebook-body-input{border:0!important;background:white!important;color:black!important}
+  .notebook-editor-toolbar button,.notebook-editor-footer button{display:none!important}
+  .notebook-title-input{color:black!important}
+  .notebook-body-input{min-height:0;resize:none;white-space:pre-wrap}
+}
