@@ -1,12 +1,13 @@
-# TolcLab Platform — Dashboard v1
+# TolcLab Platform
 
-Nuova applicazione TolcLab isolata nella cartella `platform/`. Il progetto legacy nella root del repository rimane intatto.
+Nuova applicazione TolcLab nella cartella `platform/`. Il progetto legacy nella root del repository rimane intatto.
 
 ## Stack
 - Next.js
 - React
 - TypeScript
 - Tailwind CSS 4
+- Supabase Auth + Postgres
 - lucide-react
 
 ## Avvio locale
@@ -19,17 +20,18 @@ npm run dev
 
 Aprire http://localhost:3000.
 
-## Stato della versione
-La Dashboard v1 contiene:
-- navigazione responsive;
-- overview con metriche vuote (nessun dato inventato);
-- workspace Biblioteca dedicato con Catalogo, La mia raccolta ed Esplora con AI;
-- ricerca e filtro per tipologia predisposti per il catalogo;
-- accesso rapido a Studio, Esercitazioni e Progressi;
-- pannello AI Tutor dimostrativo;
-- stati vuoti per percorsi, attività e progressi.
+## Aree principali
+- Dashboard con panoramica del percorso e accessi rapidi.
+- Il mio percorso: ricerca, verifica e gestione delle materie del corso.
+- Area Studio: agenda, obiettivi, quaderno digitale, argomenti da ripassare e registrazione delle sessioni.
+- Biblioteca: catalogo, raccolta personale e risorse salvate.
+- Esercitazioni: accesso al workspace di pratica.
+- Progressi: stato delle materie, attività recenti e tempo di studio registrato.
+- ATENA: assistente didattico.
 
-## Non ancora integrato
-Autenticazione, database, API, contenuti didattici reali, motore AI, upload e persistenza delle preferenze. La Biblioteca contiene al momento stati di preparazione e non presenta risorse fittizie. Le metriche mostrano un placeholder fino all'integrazione delle API.
+## Persistenza e sicurezza
+Gli strumenti personali usano la tabella `study_tools_items`; le attività e le sessioni aggiornano `learning_activity_events`. Le API richiedono una sessione Supabase autenticata e le query sono sempre limitate all'utente corrente. Le policy RLS già presenti restano il livello di protezione del database.
 
-La UI è una base di prodotto da validare e iterare: non rappresenta ancora una piattaforma pronta per la produzione.
+La Biblioteca conserva collegamenti e risorse salvate. Il caricamento di file e l'analisi automatica degli errori delle simulazioni richiedono integrazioni dedicate: la sezione “Da ripassare” permette già allo studente di segnalare manualmente gli argomenti da consolidare, senza fingere un'analisi automatica non ancora collegata ai risultati delle prove.
+
+Le tabelle legacy `utenti`, `user_history` e i contenuti originali TOLC non vengono modificati da questa implementazione.
