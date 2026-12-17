@@ -92,7 +92,7 @@ export default function StudyToolsWorkspace() {
         <label>Materia o contesto<input value={subject} onChange={(event) => setSubject(event.target.value)} placeholder="Es. Fisica 2 (facoltativo)" /></label>
         {(tab === "agenda" || tab === "goal") && <label>Data obiettivo<input type="date" value={date} onChange={(event) => setDate(event.target.value)} /></label>}
         {tab === "session" && <label>Durata (minuti)<input type="number" min="1" max="600" value={minutes} onChange={(event) => setMinutes(event.target.value)} /></label>}
-        {(tab === "note" || tab === "review" || tab === "goal" || tab === "agenda" || tab === "session") && <label className="study-tools-wide">{tab === "review" ? "Cosa devi chiarire?" : tab === "session" ? "Riflessione (facoltativa)" : "Dettagli (facoltativi)"}<textarea value={detail} onChange={(event) => setDetail(event.target.value)} rows={3} placeholder="Aggiungi dettagli, formule, dubbi o note..." /></label>}
+        {(tab === "review" || tab === "goal" || tab === "agenda" || tab === "session") && <label className="study-tools-wide">{tab === "review" ? "Cosa devi chiarire?" : tab === "session" ? "Riflessione (facoltativa)" : "Dettagli (facoltativi)"}<textarea value={detail} onChange={(event) => setDetail(event.target.value)} rows={3} placeholder="Aggiungi dettagli, formule, dubbi o note..." /></label>}
         <button type="button" className="study-plan-primary study-tools-submit" onClick={add} disabled={busy || loading}>{busy ? <LoaderCircle className="study-plan-spin" size={15} /> : <Plus size={15} />}{tab === "session" ? "Registra sessione" : "Salva"}</button>
       </div>
       {error && <div className="study-plan-alert error" role="alert">{error}</div>}
