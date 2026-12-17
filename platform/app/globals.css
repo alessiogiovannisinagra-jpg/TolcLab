@@ -997,3 +997,19 @@ button { cursor: pointer; }
 
 .progress-summary-grid{grid-template-columns:repeat(4,minmax(0,1fr))}
 @media(max-width:900px){.progress-summary-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+
+/* Unified Area Studio navigation */
+.area-studio-workspace{display:grid;gap:18px}
+.area-studio-nav{display:flex;gap:8px;overflow-x:auto;padding:2px 0 5px;scrollbar-width:thin}
+.area-studio-nav button{display:inline-flex;align-items:center;gap:9px;min-height:43px;padding:0 14px;border:1px solid var(--line);border-radius:11px;background:var(--surface);color:var(--muted);font-size:11px;font-weight:700;white-space:nowrap;cursor:pointer}
+.area-studio-nav button.active{border-color:#c4b5fd;background:#f3efff;color:#6d28d9}
+.area-studio-nav-arrow{opacity:.55}
+.area-studio-tools{display:grid;gap:13px}
+.area-studio-tools-intro{max-width:760px;margin:0;color:var(--muted);font-size:12px;line-height:1.65}
+.area-studio-tool-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}
+.area-studio-tool-card{display:grid;grid-template-columns:38px minmax(0,1fr);align-items:start;gap:10px;padding:15px;border:1px solid var(--line);border-radius:13px;background:var(--surface)}
+.area-studio-tool-card strong{font-size:12px}
+.area-studio-tool-card p{margin:5px 0 0;color:var(--muted);font-size:11px;line-height:1.55}
+.area-studio-tool-card>span{grid-column:2;color:var(--muted);font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:.05em}
+@media(max-width:650px){.area-studio-tool-grid{grid-template-columns:1fr}.area-studio-nav button{padding:0 11px}}
