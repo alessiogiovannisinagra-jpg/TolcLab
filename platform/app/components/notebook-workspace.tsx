@@ -31,7 +31,6 @@ export default function NotebookWorkspace() {
 
   useEffect(() => { void load(); }, [load]);
 
-  const selected = notes.find((note) => note.id === selectedId) ?? null;
   const filtered = useMemo(() => notes.filter((note) => (note.title + " " + String(note.content.subject ?? "") + " " + String(note.content.body ?? "")).toLowerCase().includes(query.toLowerCase())), [notes, query]);
 
   const openNote = (note: Note) => {
