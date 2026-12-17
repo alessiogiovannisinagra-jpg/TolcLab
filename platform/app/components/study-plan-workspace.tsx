@@ -6,8 +6,9 @@ import {
   BookOpen, Check, CheckCircle2, ExternalLink, GraduationCap,
   LoaderCircle, Plus, RefreshCw, Search, Trash2
 } from "lucide-react";
+import AcademicCareerPanel from "./academic-career-panel";
 
-type Subject = { name: string; semester?: string | null; cfu?: number | null; code?: string | null; status?: string };
+type Subject = { id?: number; name: string; semester?: string | null; cfu?: number | null; code?: string | null; status?: string };
 type Source = { title: string; url: string };
 type Plan = {
   institution: string;
@@ -229,6 +230,8 @@ export default function StudyPlanWorkspace() {
         </div>
         <div className="date-chip"><GraduationCap size={14} /> Percorso formativo</div>
       </div>
+
+      {cloudReady && <AcademicCareerPanel />}
 
       <section className="study-plan-hero">
         <div className="study-plan-hero-icon"><GraduationCap size={25} /></div>

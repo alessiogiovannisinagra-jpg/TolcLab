@@ -27,7 +27,7 @@ export async function GET() {
     .eq("user_id", user.id).maybeSingle();
   if (error) return NextResponse.json({ error: "Profilo non disponibile. Applica la migrazione del Profilo Didattico." }, { status: 503 });
   const { data: subjects, error: subjectsError } = await supabase.from("learning_profile_subjects")
-    .select("subject_slug, subject_name, subject_category, semester, cfu, subject_code, status, notes")
+    .select("id, subject_slug, subject_name, subject_category, semester, cfu, subject_code, status, notes")
     .eq("user_id", user.id).order("subject_name");
   if (subjectsError) return NextResponse.json({ error: "Materie non disponibili." }, { status: 503 });
   return NextResponse.json({ profile, subjects: subjects ?? [] });

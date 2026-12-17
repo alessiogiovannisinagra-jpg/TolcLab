@@ -4,12 +4,11 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { BookOpen, CalendarDays, Check, CheckCircle2, Clock3, FileText, Flag, LoaderCircle, Plus, RefreshCw, Sparkles, Target, Trash2 } from "lucide-react";
 
 type Item = { id: string; item_type: string; title: string; content: Record<string, unknown>; due_at: string | null; status: string; created_at: string };
-type Tab = "agenda" | "goal" | "note" | "review" | "session";
+type Tab = "agenda" | "goal" | "review" | "session";
 
 const tabs: { id: Tab; label: string; icon: typeof CalendarDays }[] = [
   { id: "agenda", label: "Agenda", icon: CalendarDays },
   { id: "goal", label: "Obiettivi", icon: Flag },
-  { id: "note", label: "Quaderno", icon: BookOpen },
   { id: "review", label: "Da ripassare", icon: Sparkles },
   { id: "session", label: "Sessione", icon: Clock3 },
 ];
@@ -45,8 +44,8 @@ export default function StudyToolsWorkspace() {
     if (!title.trim()) { setError("Inserisci un titolo."); return; }
     setBusy(true); setError(""); setNotice("");
     const itemType = tab === "review" ? "flashcard" : tab;
-    const content: Record<string, unknown> = tab === "note" || tab === "review"
-      ? { body: detail, subject: subject.trim(), needs_review: tab === "review" }
+    const content: Record<string, unknown> = tab === "review"
+      ? { body: detail, subject: subject.trim(), needs_review: true }
       : tab === "goal" ? { description: detail, subject: subject.trim() }
       : tab === "session" ? { minutes: Math.max(1, Math.min(600, Number(minutes) || 45)), subject: subject.trim(), reflection: detail }
       : { description: detail, subject: subject.trim() };
@@ -74,7 +73,7 @@ export default function StudyToolsWorkspace() {
     setItems((current) => current.filter((entry) => entry.id !== id));
   };
 
-  const filtered = useMemo(() => items.filter((item) => tab === "agenda" ? item.item_type === "agenda" || item.item_type === "exam" : tab === "goal" ? item.item_type === "goal" : tab === "note" ? item.item_type === "note" : tab === "review" ? item.item_type === "flashcard" : item.item_type === "session"), [items, tab]);
+  const filtered = useMemo(() => items.filter((item) => tab === "agenda" ? item.item_type === "agenda" || item.item_type === "exam" : tab === "goal" ? item.item_type === "goal" : tab === "review" ? item.item_type === "flashcard" : item.item_type === "session"), [items, tab]);
   const reviewCount = items.filter((item) => item.item_type === "flashcard" && item.status !== "completed").length;
   const completedGoals = items.filter((item) => item.item_type === "goal" && item.status === "completed").length;
 
@@ -87,13 +86,13 @@ export default function StudyToolsWorkspace() {
     </div>
     <nav className="study-tools-tabs" aria-label="Strumenti di studio">{tabs.map(({ id, label, icon: Icon }) => <button key={id} type="button" className={tab === id ? "active" : ""} onClick={() => { setTab(id); setError(""); setNotice(""); }}><Icon size={15} />{label}</button>)}</nav>
     <section className="study-tools-panel panel">
-      <div className="study-tools-panel-heading"><div><span className="library-empty-label">{tab === "agenda" ? "PIANIFICAZIONE" : tab === "goal" ? "TRAGUARDI PERSONALI" : tab === "note" ? "APPUNTI" : tab === "review" ? "RIPASSO MIRATO" : "TEMPO DEDICATO"}</span><h2>{tabs.find((entry) => entry.id === tab)?.label}</h2></div><button type="button" className="study-tools-refresh" onClick={() => void load()} aria-label="Aggiorna"><RefreshCw size={15} /></button></div>
+      <div className="study-tools-panel-heading"><div><span className="library-empty-label">{tab === "agenda" ? "PIANIFICAZIONE" : tab === "goal" ? "TRAGUARDI PERSONALI" : tab === "review" ? "RIPASSO MIRATO" : "TEMPO DEDICATO"}</span><h2>{tabs.find((entry) => entry.id === tab)?.label}</h2></div><button type="button" className="study-tools-refresh" onClick={() => void load()} aria-label="Aggiorna"><RefreshCw size={15} /></button></div>
       <div className="study-tools-form">
-        <label>{tab === "goal" ? "Obiettivo" : tab === "session" ? "Cosa hai studiato?" : tab === "review" ? "Argomento da ripassare" : tab === "note" ? "Titolo dell'appunto" : "Attività o scadenza"}<input value={title} onChange={(event) => setTitle(event.target.value)} placeholder={tab === "goal" ? "Es. Completare il capitolo 3" : tab === "session" ? "Es. Ripasso elettrotecnica" : tab === "review" ? "Es. Integrali per parti" : tab === "note" ? "Es. Legge di Gauss" : "Es. Preparare l'esame"} maxLength={180} /></label>
+        <label>{tab === "goal" ? "Obiettivo" : tab === "session" ? "Cosa hai studiato?" : tab === "review" ? "Argomento da ripassare"  : "Attività o scadenza"}<input value={title} onChange={(event) => setTitle(event.target.value)} placeholder={tab === "goal" ? "Es. Completare il capitolo 3" : tab === "session" ? "Es. Ripasso elettrotecnica" : tab === "review" ? "Es. Integrali per parti" : "Es. Preparare l'esame"} maxLength={180} /></label>
         <label>Materia o contesto<input value={subject} onChange={(event) => setSubject(event.target.value)} placeholder="Es. Fisica 2 (facoltativo)" /></label>
         {(tab === "agenda" || tab === "goal") && <label>Data obiettivo<input type="date" value={date} onChange={(event) => setDate(event.target.value)} /></label>}
         {tab === "session" && <label>Durata (minuti)<input type="number" min="1" max="600" value={minutes} onChange={(event) => setMinutes(event.target.value)} /></label>}
-        {(tab === "note" || tab === "review" || tab === "goal" || tab === "agenda" || tab === "session") && <label className="study-tools-wide">{tab === "review" ? "Cosa devi chiarire?" : tab === "note" ? "Contenuto" : tab === "session" ? "Riflessione (facoltativa)" : "Dettagli (facoltativi)"}<textarea value={detail} onChange={(event) => setDetail(event.target.value)} rows={3} placeholder="Aggiungi dettagli, formule, dubbi o note..." /></label>}
+        {(tab === "review" || tab === "goal" || tab === "agenda" || tab === "session") && <label className="study-tools-wide">{tab === "review" ? "Cosa devi chiarire?" : tab === "session" ? "Riflessione (facoltativa)" : "Dettagli (facoltativi)"}<textarea value={detail} onChange={(event) => setDetail(event.target.value)} rows={3} placeholder="Aggiungi dettagli, formule, dubbi o note..." /></label>}
         <button type="button" className="study-plan-primary study-tools-submit" onClick={add} disabled={busy || loading}>{busy ? <LoaderCircle className="study-plan-spin" size={15} /> : <Plus size={15} />}{tab === "session" ? "Registra sessione" : "Salva"}</button>
       </div>
       {error && <div className="study-plan-alert error" role="alert">{error}</div>}
