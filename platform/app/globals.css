@@ -949,3 +949,48 @@ button { cursor: pointer; }
   .tutor-composer-actions{padding-top:5px!important}
   .tutor-composer-actions button{height:32px!important}
 }
+
+
+/* Personal study workspace */
+.study-tools-overview{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:13px;margin:20px 0}
+.study-tools-overview article{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:17px 18px;display:flex;flex-direction:column;gap:5px}
+.study-tools-overview span{font-size:12px;color:var(--muted);font-weight:650}
+.study-tools-overview strong{font-size:27px;letter-spacing:-1px}
+.study-tools-overview small{font-size:11px;color:var(--muted)}
+.study-tools-tabs{display:flex;gap:7px;overflow-x:auto;padding:3px 0 14px;scrollbar-width:thin}
+.study-tools-tabs button{display:inline-flex;align-items:center;gap:7px;white-space:nowrap;border:1px solid var(--line);background:var(--surface);color:var(--muted);border-radius:11px;padding:10px 13px;font-size:12px;font-weight:700}
+.study-tools-tabs button.active{background:#f1edff;border-color:#ddd2ff;color:#6d28d9}
+.dark-theme .study-tools-tabs button.active{background:#30234b;border-color:#60439a;color:#d9c8ff}
+.study-tools-panel{padding:22px;margin-bottom:16px}
+.study-tools-panel-heading,.study-tools-list-heading{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.study-tools-panel-heading h2{font-size:19px;margin:5px 0 0;letter-spacing:-.4px}
+.study-tools-refresh{width:34px;height:34px;display:grid;place-items:center;border:1px solid var(--line);border-radius:10px;background:var(--surface);color:var(--muted)}
+.study-tools-form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px;margin:20px 0 16px}
+.study-tools-form label{display:flex;flex-direction:column;gap:7px;font-size:12px;font-weight:700;color:var(--ink)}
+.study-tools-form input,.study-tools-form textarea{width:100%;border:1px solid var(--line);background:var(--canvas);border-radius:10px;padding:11px 12px;color:var(--ink);font-size:13px;outline:none}
+.study-tools-form input:focus,.study-tools-form textarea:focus{border-color:#a78bfa;box-shadow:0 0 0 3px #8b5cf622}
+.study-tools-form textarea{resize:vertical;min-height:75px}
+.study-tools-wide{grid-column:1/-1}
+.study-tools-submit{justify-self:start;min-width:120px}
+.study-tools-list-heading{border-top:1px solid var(--line);padding-top:16px;margin-top:8px}
+.study-tools-list-heading strong{font-size:13px}
+.study-tools-list-heading span{font-size:11px;color:var(--muted)}
+.study-tools-list{display:flex;flex-direction:column;margin-top:10px}
+.study-tools-item{display:flex;align-items:flex-start;gap:12px;padding:14px 0;border-bottom:1px solid var(--line)}
+.study-tools-item-icon{width:35px;height:35px;flex:0 0 35px;display:grid;place-items:center;border-radius:11px;background:#f2efff;color:#7c3aed}
+.dark-theme .study-tools-item-icon{background:#30234b;color:#d9c8ff}
+.study-tools-item-copy{min-width:0;flex:1;display:flex;flex-direction:column;gap:4px}
+.study-tools-item-copy strong{font-size:13px}
+.study-tools-item-copy small{font-size:11px;color:var(--muted)}
+.study-tools-item-copy p{font-size:12px;line-height:1.55;color:var(--muted);margin:3px 0 0;white-space:pre-wrap;overflow-wrap:anywhere}
+.study-tools-item.is-complete .study-tools-item-copy strong{text-decoration:line-through;color:var(--muted)}
+.study-tools-item-actions{display:flex;gap:5px}
+.study-tools-item-actions button{width:30px;height:30px;display:grid;place-items:center;border:1px solid var(--line);border-radius:9px;background:var(--surface);color:var(--muted)}
+.study-tools-item-actions button:hover{color:#7c3aed;border-color:#c4b5fd}
+.study-tools-empty{padding:34px 15px;text-align:center;display:flex;align-items:center;flex-direction:column;gap:8px}
+.study-tools-empty>div{width:45px;height:45px;border-radius:14px;display:grid;place-items:center;background:#f2efff;color:#7c3aed}
+.study-tools-empty strong{font-size:13px}
+.study-tools-empty p{max-width:400px;margin:0;color:var(--muted);font-size:12px;line-height:1.6}
+.study-tools-footnote{display:flex;gap:8px;align-items:flex-start;color:var(--muted);font-size:11px;line-height:1.6;margin:0 2px 20px}
+.study-tools-footnote svg{flex:0 0 auto;margin-top:2px;color:#8b5cf6}
+@media(max-width:650px){.study-tools-overview{gap:8px}.study-tools-overview article{padding:13px 11px}.study-tools-overview span{font-size:10px}.study-tools-overview strong{font-size:22px}.study-tools-overview small{font-size:10px}.study-tools-panel{padding:15px}.study-tools-form{grid-template-columns:1fr}.study-tools-wide{grid-column:auto}.study-tools-tabs button{padding:9px 11px}}
