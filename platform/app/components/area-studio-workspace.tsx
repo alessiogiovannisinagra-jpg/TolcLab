@@ -18,7 +18,6 @@ const tabs: { id: WorkspaceTab; label: string; icon: typeof BookOpen; descriptio
 ];
 
 const tools = [
-  { icon: NotebookPen, title: "Quaderno digitale", description: "Appunti personali organizzati per materia, con esportazione PDF in una fase dedicata.", status: "Da sviluppare" },
   { icon: Calculator, title: "Calcolatrice scientifica", description: "Calcoli, parentesi, potenze e funzioni scientifiche.", status: "Da sviluppare" },
   { icon: CalendarDays, title: "Timer di studio", description: "Sessioni concentrate e pause configurabili.", status: "Da sviluppare" },
   { icon: BrainCircuit, title: "Flashcard", description: "Schede di ripasso e memorizzazione attiva.", status: "Da sviluppare" },
