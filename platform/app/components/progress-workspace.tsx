@@ -37,7 +37,6 @@ export default function ProgressWorkspace() {
     todo: subjects.filter((item) => item.status !== "completata" && item.status !== "in_preparazione").length,
   }), [subjects]);
   const percent = subjects.length ? Math.round((counts.completed / subjects.length) * 100) : 0;
-  const studyMinutes = activity.filter((item) => item.event_type === "study_session").reduce((total, item) => total + (Number(item.metadata?.minutes) || 0), 0);
   const studyHours = Math.floor(studyMinutes / 60);
   const remainingMinutes = studyMinutes % 60;
 
