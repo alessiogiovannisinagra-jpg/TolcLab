@@ -1,4 +1,4 @@
-name: Notebook build diagnostic
+name: Notebook build diagnostic # rerun after CSS selector check
 
 on:
   push:
