@@ -1,0 +1,30 @@
+name: Notebook build diagnostic
+
+on:
+  push:
+    branches:
+      - debug/notebook-build-check
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: platform
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install dependencies
+        run: npm install --no-audit --no-fund
+      - name: Build Next.js
+        env:
+          NEXT_TELEMETRY_DISABLED: 1
+          NEXT_PUBLIC_SUPABASE_URL: https://example.supabase.co
+          NEXT_PUBLIC_SUPABASE_ANON_KEY: diagnostic-placeholder
+          SUPABASE_SERVICE_ROLE_KEY: diagnostic-placeholder
+          GEMINI_API_KEY: diagnostic-placeholder
+        run: npm run build
