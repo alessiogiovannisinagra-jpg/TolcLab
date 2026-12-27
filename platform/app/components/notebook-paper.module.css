@@ -75,6 +75,7 @@
   aspect-ratio: 794 / 1123;
   overflow: visible;
   touch-action: none;
+  pointer-events: all;
   cursor: crosshair;
   user-select: none;
   -webkit-user-select: none;
