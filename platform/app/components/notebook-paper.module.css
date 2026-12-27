@@ -206,8 +206,8 @@
 }
 @page { size: A4 portrait; margin: 0; }
 @media print {
-  html, body { width: 210mm !important; height: 297mm !important; margin: 0 !important; padding: 0 !important; }
-  body * { visibility: hidden !important; }
+  :global(html), :global(body) { width: 210mm !important; height: 297mm !important; margin: 0 !important; padding: 0 !important; }
+  :global(body) :global(*) { visibility: hidden !important; }
   .editorScreen, .editorScreen * { visibility: visible !important; }
   .editorScreen {
     position: absolute !important;
