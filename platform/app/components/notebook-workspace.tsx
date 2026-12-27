@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { BookOpen, Download, FilePlus2, LoaderCircle, NotebookPen, Search, Trash2 } from "lucide-react";
+import styles from "./notebook-paper.module.css";
 
 type Note = { id: string; item_type: "note"; title: string; content: Record<string, unknown>; status: string; created_at: string; updated_at?: string };
 
@@ -46,7 +47,7 @@ export default function NotebookWorkspace() {
     setTitle("Nuovo appunto");
     setBody("");
     setSubject("");
-    setMessage("Nuovo appunto: scrivi e salva quando hai finito.");
+    setMessage("Nuova pagina pronta: scrivi sul foglio e salva quando hai finito.");
   };
 
   const save = async () => {
@@ -65,7 +66,7 @@ export default function NotebookWorkspace() {
       const saved = result.item as Note;
       setNotes((current) => selectedId ? current.map((note) => note.id === saved.id ? saved : note) : [saved, ...current]);
       setSelectedId(saved.id);
-      setMessage("Appunto salvato.");
+      setMessage("Pagina salvata.");
     } catch (error) {
       setMessage(error instanceof Error ? error.message : "Salvataggio non riuscito.");
     } finally { setSaving(false); }
@@ -86,7 +87,7 @@ export default function NotebookWorkspace() {
 
   return (
     <div className="notebook-workspace">
-      <div className="page-heading"><div><div className="eyebrow">PERSONAL NOTEBOOK</div><h1>Quaderno</h1><p>Appunti personali, organizzati per materia e disponibili nel tuo account.</p></div><div className="date-chip"><NotebookPen size={14} /> I tuoi appunti</div></div>
+      <div className="page-heading"><div><div className="eyebrow">PERSONAL NOTEBOOK</div><h1>Quaderno</h1><p>Il tuo quaderno digitale: ogni appunto prende forma su un foglio a quadretti.</p></div><div className="date-chip"><NotebookPen size={14} /> I tuoi appunti</div></div>
       <div className="notebook-layout">
         <aside className="notebook-sidebar">
           <div className="notebook-sidebar-head"><strong>I miei appunti</strong><button type="button" onClick={createNote} aria-label="Crea appunto"><FilePlus2 size={16}/></button></div>
@@ -98,8 +99,9 @@ export default function NotebookWorkspace() {
             <div className="notebook-editor-toolbar"><span>{subject || "Appunto personale"}</span><div><button type="button" onClick={exportPdf} title="Esporta in PDF"><Download size={15}/> PDF</button>{selectedId && <button type="button" className="notebook-delete" onClick={() => void remove()} title="Elimina appunto"><Trash2 size={15}/></button>}</div></div>
             <label className="notebook-subject">Materia<input value={subject} onChange={(event) => setSubject(event.target.value)} placeholder="Es. Diritto privato, Fisica 2, Storia..."/></label>
             <input className="notebook-title-input" value={title} onChange={(event) => setTitle(event.target.value)} placeholder="Titolo dell'appunto"/>
-            <textarea className="notebook-body-input" value={body} onChange={(event) => setBody(event.target.value)} placeholder="Inizia a scrivere i tuoi appunti..." />
-            <div className="notebook-editor-footer"><span role="status">{message || "Ricordati di salvare le modifiche."}</span><button type="button" onClick={() => void save()} disabled={saving}>{saving ? <LoaderCircle size={15}/> : null}Salva appunto</button></div>
+            <div className={styles.pageLabel}><span>FOGLIO A QUADRETTI</span><span>AREA APPUNTI</span></div>
+            <textarea className={"notebook-body-input " + styles.paper} value={body} onChange={(event) => setBody(event.target.value)} placeholder="Inizia a scrivere su questo foglio a quadretti..." aria-label="Contenuto dell’appunto su foglio a quadretti" />
+            <div className="notebook-editor-footer"><span role="status">{message || "Le modifiche restano sul foglio finché non salvi."}</span><button type="button" onClick={() => void save()} disabled={saving}>{saving ? <LoaderCircle size={15}/> : null}Salva appunto</button></div>
           </> : <div className="notebook-welcome"><BookOpen size={27}/><strong>Il tuo spazio per prendere appunti</strong><p>Crea un appunto, organizzalo per materia e salvalo nel tuo account. Potrai esportarlo in PDF.</p><button type="button" onClick={createNote}><FilePlus2 size={15}/> Crea il primo appunto</button></div>}
         </section>
       </div>
