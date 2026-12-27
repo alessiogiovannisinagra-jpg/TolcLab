@@ -1,0 +1,64 @@
+.pageLabel {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 2px 4px 0;
+  color: #8b8798;
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: 1.15px;
+}
+
+.paper {
+  flex: 1;
+  min-height: 480px;
+  width: 100%;
+  padding: 15px 18px 20px 52px !important;
+  resize: vertical;
+  border: 1px solid #e0e3ed !important;
+  border-radius: 12px !important;
+  outline: none;
+  color: #252238 !important;
+  background-color: #fffefa !important;
+  background-image:
+    linear-gradient(to right, rgba(113, 143, 196, .22) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(113, 143, 196, .22) 1px, transparent 1px),
+    linear-gradient(to right, transparent 40px, rgba(222, 125, 146, .55) 40px, rgba(222, 125, 146, .55) 41px, transparent 41px) !important;
+  background-size: 22px 22px, 22px 22px, 100% 100%;
+  background-position: 0 0, 0 0, 0 0;
+  box-shadow: 0 5px 18px rgba(37, 34, 56, .055);
+  font-family: inherit;
+  font-size: 13px;
+  line-height: 22px !important;
+  tab-size: 4;
+}
+
+.paper:focus {
+  border-color: #c4b5fd !important;
+  box-shadow: 0 0 0 3px rgba(124, 58, 237, .08), 0 5px 18px rgba(37, 34, 56, .055);
+}
+
+.paper::placeholder {
+  color: #aaa7b2;
+  opacity: 1;
+}
+
+@media (max-width: 760px) {
+  .paper {
+    min-height: 360px;
+    padding-left: 46px !important;
+    background-size: 20px 20px, 20px 20px, 100% 100%;
+  }
+}
+
+@media print {
+  .paper {
+    min-height: 0;
+    resize: none;
+    border: 0 !important;
+    border-radius: 0 !important;
+    box-shadow: none;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+}
