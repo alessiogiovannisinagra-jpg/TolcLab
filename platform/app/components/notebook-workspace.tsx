@@ -20,6 +20,7 @@ const strokePath = (points: Point[]) => points.map((point, index) => `${index ? 
 export default function NotebookWorkspace() {
   const [notes, setNotes] = useState<Note[]>([]);
   const [selectedId, setSelectedId] = useState<string | null>(null);
+  const [isEditing, setIsEditing] = useState(false);
   const [title, setTitle] = useState("");
   const [subject, setSubject] = useState("");
   const [strokes, setStrokes] = useState<Stroke[]>([]);
@@ -49,6 +50,7 @@ export default function NotebookWorkspace() {
   const filtered = useMemo(() => notes.filter((note) => (note.title + " " + String(note.content.subject ?? "")).toLowerCase().includes(query.toLowerCase())), [notes, query]);
 
   const openNote = (note: Note) => {
+    setIsEditing(true);
     setSelectedId(note.id);
     setTitle(note.title);
     setSubject(String(note.content.subject ?? ""));
@@ -57,6 +59,7 @@ export default function NotebookWorkspace() {
   };
 
   const createNote = () => {
+    setIsEditing(true);
     setSelectedId(null);
     setTitle("Nuovo foglio");
     setSubject("");
@@ -129,15 +132,16 @@ export default function NotebookWorkspace() {
 
   return (
     <div className={styles.workspace + " notebook-workspace"}>
-      <div className="page-heading"><div><div className="eyebrow">PERSONAL NOTEBOOK</div><h1>Quaderno</h1><p>Scrivi a mano libera con il pennino e conserva i tuoi fogli in PDF.</p></div><div className="date-chip"><NotebookPen size={14} /> I tuoi appunti</div></div>
-      <div className="notebook-layout">
-        <aside className={"notebook-sidebar " + styles.sidebar}>
+      {!isEditing && <div className="page-heading"><div><div className="eyebrow">PERSONAL NOTEBOOK</div><h1>Quaderno</h1><p>Scrivi a mano libera con il pennino e conserva i tuoi fogli in PDF.</p></div><div className="date-chip"><NotebookPen size={14} /> I tuoi appunti</div></div>}
+      <div className={isEditing ? styles.editorLayout : "notebook-layout"}>
+        {!isEditing && <aside className={"notebook-sidebar " + styles.sidebar}>
           <div className="notebook-sidebar-head"><strong>I miei fogli</strong><button type="button" onClick={createNote} aria-label="Crea foglio"><FilePlus2 size={16}/></button></div>
           <label className="notebook-search"><Search size={14}/><input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Cerca fogli"/></label>
           {loading ? <div className="progress-loading"><LoaderCircle size={17}/> Caricamento...</div> : filtered.length ? filtered.map((note) => <button type="button" key={note.id} className={"notebook-note-link " + (selectedId === note.id ? "active" : "")} onClick={() => openNote(note)}><strong>{note.title}</strong><small>{String(note.content.subject || "Generale")}</small></button>) : <p className="notebook-empty-list">Nessun foglio trovato.</p>}
-        </aside>
-        <section className={"notebook-editor " + styles.editor}>
-          {selectedId || title ? <>
+        </aside>}
+        <section className={"notebook-editor " + styles.editor + (isEditing ? " " + styles.editorScreen : "")}>
+          {isEditing ? <>
+            <div className={styles.screenHeader + " " + styles.noPrint}><button type="button" onClick={() => setIsEditing(false)}>← Tutti i fogli</button><strong>{selectedId ? "Modifica foglio" : "Nuovo foglio"}</strong><span>A4 · Quadretti</span></div>
             <div className={"notebook-editor-toolbar " + styles.noPrint}><span>{subject || "Appunto personale"}</span><div><button type="button" onClick={exportPdf} title="Esporta in PDF"><Download size={15}/> Esporta PDF</button>{selectedId && <button type="button" className="notebook-delete" onClick={() => void remove()} title="Elimina foglio"><Trash2 size={15}/></button>}</div></div>
             <div className={styles.meta + " " + styles.noPrint}>
               <label>Materia<input value={subject} onChange={(event) => setSubject(event.target.value)} placeholder="Es. Fisica 2"/></label>
